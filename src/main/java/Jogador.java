@@ -5,7 +5,6 @@ import javafx.scene.shape.Circle;
 import javafx.scene.shape.Ellipse;
 import javafx.scene.shape.Line;
 import javafx.scene.shape.Rectangle;
-import javafx.scene.shape.RoundRectangle;
 
 public class Jogador {
 
@@ -13,8 +12,8 @@ public class Jogador {
     private final double velocidade;
     private final double tamanho;
 
-    public Jogador(double x, double y) {
-        tamanho = 36;
+    public Jogador(double x, double y, double TAMANHO_JOGADOR) {
+        tamanho = TAMANHO_JOGADOR;
         velocidade = 10;
 
         visual = new Group();
@@ -238,8 +237,8 @@ public class Jogador {
                 boca
         );
 
-        visual.setLayoutX(x);
-        visual.setLayoutY(y);
+        visual.setLayoutX(0);
+        visual.setLayoutY(0);
     }
 
     public void mover(double dx, double dy) {
