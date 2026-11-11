@@ -42,11 +42,11 @@ public class MapaPrisao {
 
         // SETOR CENTRAL
         criarSalaComPortaSuperior(
-        590, 380, 300, 220,
-        "ACADEMIA",
-        Color.rgb(190, 205, 175),
-        80
-);
+                690, 380, 200, 220,
+                "ACADEMIA",
+                Color.rgb(190, 205, 175),
+                80
+        );
 
         criarSalaComPortaSuperior(
         920, 380, 640, 220,
@@ -133,35 +133,34 @@ public class MapaPrisao {
 
 private void criarAlojamento() {
 
-    // Piso do alojamento
-    criarPiso(30, 30, 520, 480,
+    double x = 30;
+    double y = 55;
+    double largura = 520;
+    double altura = 480;
+
+    criarPiso(x, y, largura, altura,
             Color.rgb(210, 185, 145));
 
-    // Piso do corredor central entre as celas
-    criarPiso(35, 200, 510, 140,
-            Color.rgb(190, 185, 170));
+    // Parede superior
+    criarParede(x, y, largura, 5);
 
-    // Paredes externas do alojamento
-    criarParede(30, 30, 520, 5);
-    criarParede(30, 30, 5, 480);
+    // Parede esquerda
+    criarParede(x, y, 5, altura);
 
-    // Parede direita com abertura para a passagem lateral
-    criarParede(545, 30, 5, 240);
-    criarParede(545, 330, 5, 180);
+    // Parede inferior
+    criarParede(x, y + altura - 5, largura, 5);
 
-    // Parede inferior, sem saída
-    criarParede(30, 505, 520, 5);
+    // Parede direita com saída para o Corredor Norte
+    criarParede(x + largura - 5, y, 5, 220);
+    criarParede(x + largura - 5, y + 300, 5, 180);
 
-    // Identificação
-    Text texto = new Text(42, 48, "ALOJAMENTO");
+    Text texto = new Text(x + 12, y + 28, "ALOJAMENTO");
     texto.setFill(Color.rgb(55, 55, 55));
     texto.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
     mapa.getChildren().add(texto);
-
-    criarCelas();
 }
-
-private void criarCelas() {
+private
+ void criarCelas() {
 
     for (int i = 0; i < 8; i++) {
 
@@ -169,13 +168,15 @@ private void criarCelas() {
         int linha = i / 4;
 
         double x = 50 + coluna * 125;
-        double y = linha == 0 ? 50 : 345;
+        double y = linha == 0 ? 75 : 370;
 
         // Celas superiores: porta inferior
         // Celas inferiores: porta superior
-        criarCela(x, y, 115, 145,
+        criarCela(
+                x, y, 115, 145,
                 "CELA " + (i + 1),
-                linha == 0);
+                linha == 0
+        );
     }
 }
 
@@ -300,9 +301,9 @@ private void criarCelas() {
         criarParede(1080, 270, 265, 5);
         criarParede(1425, 270, 135, 5);
 
-        // Parede inferior: portas da academia e do pátio
-        criarParede(590, 355, 110, 5);
-        criarParede(780, 355, 410, 5);
+        // Parede inferior
+        criarParede(690, 355, 60, 5);
+        criarParede(830, 355, 360, 5);
         criarParede(1290, 355, 270, 5);
 
         if (!nome.isEmpty()) {
@@ -355,16 +356,12 @@ private void criarCelas() {
 
         private void criarLigacaoCorredores() {
 
-                // Piso da passagem vertical
-                criarPiso(550, 270, 40, 360,
+                criarPiso(590, 360, 100, 270,
                         Color.rgb(210, 205, 190));
 
-                // Parede esquerda da passagem
-                criarParede(550, 330, 5, 300);
-
-                // Parede direita da passagem
-                criarParede(585, 360, 5, 270);
-                }
+                criarParede(590, 360, 5, 270);
+                criarParede(685, 360, 5, 270);
+        }
 
         private void criarSalaComPortaSuperior(
         double x, double y,
