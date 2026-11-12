@@ -11,8 +11,8 @@ import java.util.List;
 
 public class MapaPrisao {
 
-    public static final double LARGURA = 1600;
-    public static final double ALTURA = 1200;
+    public static final double LARGURA = 2000;
+    public static final double ALTURA = 1500;
 
     private final Group mapa = new Group();
 
@@ -28,12 +28,17 @@ public class MapaPrisao {
                 Color.rgb(174, 174, 160));
 
         criarAlojamento();
+        criarCelas();
+        criarDetalhesAlojamento();
 
-        criarSalaComPorta(590, 30, 280, 220, "ENFERMARIA", Color.rgb(185, 205, 210),80);
+        criarSalaComPorta(790, 30, 280, 220, "ENFERMARIA", Color.rgb(185, 205, 210), 80);
+        criarMobiliaEnfermaria();
 
-        criarSalaComPorta(900, 30, 280, 220, "GUARDAS", Color.rgb(180, 190, 205), 80);
+        criarSalaComPorta(1100, 30, 280, 220, "GUARDAS", Color.rgb(180, 190, 205), 80);
+        criarMobiliaGuardas();
 
-        criarSalaComPorta(1210, 30, 350, 220, "SEGURANÇA", Color.rgb(180, 190, 205), 80);
+        criarSalaComPorta(1410, 30, 350, 220, "SEGURANÇA", Color.rgb(180, 190, 205), 80);
+        criarMobiliaSeguranca();
 
         // CORREDOR NORTE
         criarCorredor(590, 270, 970, 90, "CORREDOR NORTE", Color.rgb(210, 205, 190));
@@ -91,10 +96,10 @@ public class MapaPrisao {
 );
 
         // PAREDES EXTERNAS
-        criarParede(0, 0, 1600, 25);
-        criarParede(0, 0, 25, 1200);
-        criarParede(1575, 0, 25, 1200);
-        criarParede(0, 1175, 1600, 25);
+        criarParede(0, 0, LARGURA, 25);
+        criarParede(0, 0, 25, ALTURA);
+        criarParede(LARGURA - 25, 0, 25, ALTURA);
+        criarParede(0, ALTURA - 25, LARGURA, 25);
 
         FXGL.entityBuilder()
         .at(0, 0)
@@ -135,8 +140,8 @@ private void criarAlojamento() {
 
     double x = 30;
     double y = 55;
-    double largura = 520;
-    double altura = 480;
+    double largura = 760;
+    double altura = 650;
 
     criarPiso(x, y, largura, altura,
             Color.rgb(210, 185, 145));
@@ -150,30 +155,39 @@ private void criarAlojamento() {
     // Parede inferior
     criarParede(x, y + altura - 5, largura, 5);
 
-    // Parede direita com saída para o Corredor Norte
+    // Parede direita com abertura para o corredor
     criarParede(x + largura - 5, y, 5, 220);
-    criarParede(x + largura - 5, y + 300, 5, 180);
+    criarParede(x + largura - 5, y + 300, 5, altura - 300);
 
-    Text texto = new Text(x + 12, y + 28, "ALOJAMENTO");
+    Text texto = new Text(x + 12, y + 25, "ALOJAMENTO");
     texto.setFill(Color.rgb(55, 55, 55));
     texto.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+
     mapa.getChildren().add(texto);
 }
-private
- void criarCelas() {
+
+
+private void criarCelas() {
+
+    double larguraCela = 155;
+    double alturaCela = 190;
+
+    double espacamentoHorizontal = 20;
 
     for (int i = 0; i < 8; i++) {
 
         int coluna = i % 4;
         int linha = i / 4;
 
-        double x = 50 + coluna * 125;
-        double y = linha == 0 ? 75 : 370;
+        double x = 50 + coluna * (larguraCela + espacamentoHorizontal);
+
+        double y = linha == 0 ? 85 : 410;
 
         // Celas superiores: porta inferior
         // Celas inferiores: porta superior
         criarCela(
-                x, y, 115, 145,
+                x, y,
+                larguraCela, alturaCela,
                 "CELA " + (i + 1),
                 linha == 0
         );
@@ -228,6 +242,9 @@ private
         texto.setFill(Color.rgb(55, 55, 55));
         texto.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
         mapa.getChildren().add(texto);
+
+        // Adiciona os móveis da cela
+        criarMobiliaCela(x, y);
         }
 
     private void criarSalaComPorta(
@@ -450,4 +467,1087 @@ private
                 mapa.getChildren().add(texto);
         }
         }
+
+        
+        private void criarMobiliaCela(double x, double y) {
+
+                // SOMBRA DA CAMA
+                Rectangle sombraCama = new Rectangle(
+                        x + 13, y + 53, 40, 75
+                );
+                sombraCama.setFill(Color.rgb(100, 85, 65, 0.25));
+
+                // ESTRUTURA DA CAMA
+                Rectangle cama = new Rectangle(
+                        x + 9, y + 46, 40, 77
+                );
+                cama.setFill(Color.rgb(105, 72, 50));
+                cama.setStroke(Color.rgb(65, 45, 35));
+                cama.setStrokeWidth(2);
+
+                // COLCHÃO
+                Rectangle colchao = new Rectangle(
+                        x + 13, y + 50, 32, 69
+                );
+                colchao.setFill(Color.rgb(185, 185, 172));
+                colchao.setStroke(Color.rgb(125, 125, 115));
+                colchao.setStrokeWidth(1);
+
+                // COBERTOR
+                Rectangle cobertor = new Rectangle(
+                        x + 14, y + 82, 30, 35
+                );
+                cobertor.setFill(Color.rgb(125, 145, 150));
+                cobertor.setStroke(Color.rgb(90, 110, 115));
+                cobertor.setStrokeWidth(1);
+
+                // DETALHE DO COBERTOR
+                Rectangle dobra = new Rectangle(
+                        x + 17, y + 85, 24, 2
+                );
+                dobra.setFill(Color.rgb(165, 180, 180));
+
+                // TRAVESSEIRO
+                Rectangle travesseiro = new Rectangle(
+                        x + 17, y + 54, 24, 15
+                );
+                travesseiro.setFill(Color.rgb(235, 232, 218));
+                travesseiro.setStroke(Color.rgb(190, 190, 180));
+                travesseiro.setStrokeWidth(1);
+                travesseiro.setArcWidth(7);
+                travesseiro.setArcHeight(7);
+
+                // VASO SANITÁRIO - SOMBRA
+                Rectangle sombraVaso = new Rectangle(
+                        x + 77, y + 99, 27, 31
+                );
+                sombraVaso.setFill(Color.rgb(100, 85, 65, 0.2));
+
+                // CAIXA DO VASO
+                Rectangle caixaVaso = new Rectangle(
+                        x + 79, y + 94, 21, 10
+                );
+                caixaVaso.setFill(Color.rgb(205, 205, 198));
+                caixaVaso.setStroke(Color.rgb(110, 110, 105));
+                caixaVaso.setStrokeWidth(1);
+
+                // BASE DO VASO
+                Rectangle vaso = new Rectangle(
+                        x + 76, y + 101, 27, 27
+                );
+                vaso.setFill(Color.rgb(225, 225, 215));
+                vaso.setStroke(Color.rgb(110, 110, 105));
+                vaso.setStrokeWidth(2);
+                vaso.setArcWidth(10);
+                vaso.setArcHeight(10);
+
+                // ASSENTO
+                Rectangle assento = new Rectangle(
+                        x + 81, y + 105, 17, 18
+                );
+                assento.setFill(Color.rgb(175, 180, 175));
+                assento.setStroke(Color.rgb(120, 120, 115));
+                assento.setStrokeWidth(1);
+                assento.setArcWidth(8);
+                assento.setArcHeight(8);
+
+                // DETALHE DO ASSENTO
+                Rectangle detalheAssento = new Rectangle(
+                        x + 85, y + 109, 9, 10
+                );
+                detalheAssento.setFill(Color.rgb(215, 215, 205));
+                detalheAssento.setArcWidth(5);
+                detalheAssento.setArcHeight(5);
+
+                // PEQUENA PRATELEIRA
+                Rectangle prateleira = new Rectangle(
+                        x + 72, y + 48, 31, 5
+                );
+                prateleira.setFill(Color.rgb(110, 80, 55));
+                prateleira.setStroke(Color.rgb(70, 50, 35));
+                prateleira.setStrokeWidth(1);
+
+                // OBJETOS SOBRE A PRATELEIRA
+                Rectangle livro1 = new Rectangle(
+                        x + 75, y + 40, 9, 8
+                );
+                livro1.setFill(Color.rgb(150, 75, 65));
+
+                Rectangle livro2 = new Rectangle(
+                        x + 86, y + 42, 10, 6
+                );
+                livro2.setFill(Color.rgb(75, 105, 125));
+
+                // ADICIONA TODOS OS OBJETOS
+                mapa.getChildren().addAll(
+                        sombraCama,
+                        cama,
+                        colchao,
+                        cobertor,
+                        dobra,
+                        travesseiro,
+                        sombraVaso,
+                        caixaVaso,
+                        vaso,
+                        assento,
+                        detalheAssento,
+                        prateleira,
+                        livro1,
+                        livro2
+                );
+        }
+
+
+        
+        
+        private void criarMobiliaEnfermaria() {
+
+                // =========================
+                // MACA 1
+                // =========================
+
+                Rectangle sombraMaca1 = new Rectangle(
+                        812, 175, 62, 30
+                );
+                sombraMaca1.setFill(Color.rgb(60, 65, 65, 0.20));
+
+                Rectangle estruturaMaca1 = new Rectangle(
+                        810, 95, 55, 110
+                );
+                estruturaMaca1.setFill(Color.rgb(100, 110, 115));
+                estruturaMaca1.setStroke(Color.rgb(55, 60, 65));
+                estruturaMaca1.setStrokeWidth(2);
+
+                Rectangle colchao1 = new Rectangle(
+                        814, 99, 47, 102
+                );
+                colchao1.setFill(Color.rgb(225, 225, 215));
+                colchao1.setStroke(Color.rgb(160, 165, 160));
+
+                Rectangle lencol1 = new Rectangle(
+                        815, 140, 45, 57
+                );
+                lencol1.setFill(Color.rgb(170, 195, 200));
+                lencol1.setStroke(Color.rgb(125, 155, 160));
+
+                Rectangle dobraLencol1 = new Rectangle(
+                        818, 144, 39, 3
+                );
+                dobraLencol1.setFill(Color.rgb(205, 220, 220));
+
+                Rectangle travesseiro1 = new Rectangle(
+                        820, 103, 35, 20
+                );
+                travesseiro1.setFill(Color.WHITE);
+                travesseiro1.setStroke(Color.rgb(180, 180, 175));
+                travesseiro1.setArcWidth(8);
+                travesseiro1.setArcHeight(8);
+
+
+                // =========================
+                // MACA 2
+                // =========================
+
+                Rectangle sombraMaca2 = new Rectangle(
+                        892, 175, 62, 30
+                );
+                sombraMaca2.setFill(Color.rgb(60, 65, 65, 0.20));
+
+                Rectangle estruturaMaca2 = new Rectangle(
+                        890, 95, 55, 110
+                );
+                estruturaMaca2.setFill(Color.rgb(100, 110, 115));
+                estruturaMaca2.setStroke(Color.rgb(55, 60, 65));
+                estruturaMaca2.setStrokeWidth(2);
+
+                Rectangle colchao2 = new Rectangle(
+                        894, 99, 47, 102
+                );
+                colchao2.setFill(Color.rgb(225, 225, 215));
+                colchao2.setStroke(Color.rgb(160, 165, 160));
+
+                Rectangle lencol2 = new Rectangle(
+                        895, 140, 45, 57
+                );
+                lencol2.setFill(Color.rgb(170, 195, 200));
+                lencol2.setStroke(Color.rgb(125, 155, 160));
+
+                Rectangle dobraLencol2 = new Rectangle(
+                        898, 144, 39, 3
+                );
+                dobraLencol2.setFill(Color.rgb(205, 220, 220));
+
+                Rectangle travesseiro2 = new Rectangle(
+                        900, 103, 35, 20
+                );
+                travesseiro2.setFill(Color.WHITE);
+                travesseiro2.setStroke(Color.rgb(180, 180, 175));
+                travesseiro2.setArcWidth(8);
+                travesseiro2.setArcHeight(8);
+
+
+                // =========================
+                // SUPORTES DE SORO
+                // =========================
+
+                Rectangle suporte1 = new Rectangle(
+                        800, 85, 3, 125
+                );
+                suporte1.setFill(Color.rgb(100, 110, 115));
+
+                Rectangle gancho1 = new Rectangle(
+                        794, 84, 15, 3
+                );
+                gancho1.setFill(Color.rgb(80, 90, 95));
+
+                Rectangle bolsa1 = new Rectangle(
+                        790, 90, 12, 19
+                );
+                bolsa1.setFill(Color.rgb(195, 220, 220));
+                bolsa1.setStroke(Color.rgb(110, 150, 155));
+
+                Rectangle suporte2 = new Rectangle(
+                        955, 85, 3, 125
+                );
+                suporte2.setFill(Color.rgb(100, 110, 115));
+
+                Rectangle gancho2 = new Rectangle(
+                        949, 84, 15, 3
+                );
+                gancho2.setFill(Color.rgb(80, 90, 95));
+
+                Rectangle bolsa2 = new Rectangle(
+                        945, 90, 12, 19
+                );
+                bolsa2.setFill(Color.rgb(195, 220, 220));
+                bolsa2.setStroke(Color.rgb(110, 150, 155));
+
+
+                // =========================
+                // ARMÁRIO DE MEDICAMENTOS
+                // =========================
+
+                Rectangle sombraArmario = new Rectangle(
+                        992, 110, 58, 75
+                );
+                sombraArmario.setFill(Color.rgb(60, 65, 65, 0.20));
+
+                Rectangle armario = new Rectangle(
+                        990, 100, 55, 75
+                );
+                armario.setFill(Color.rgb(165, 180, 175));
+                armario.setStroke(Color.rgb(75, 90, 85));
+                armario.setStrokeWidth(2);
+
+                Rectangle portaArmario = new Rectangle(
+                        995, 105, 45, 65
+                );
+                portaArmario.setFill(Color.rgb(195, 205, 195));
+                portaArmario.setStroke(Color.rgb(125, 140, 130));
+
+                Rectangle prateleira1 = new Rectangle(
+                        997, 126, 41, 3
+                );
+                prateleira1.setFill(Color.rgb(110, 125, 115));
+
+                Rectangle prateleira2 = new Rectangle(
+                        997, 148, 41, 3
+                );
+                prateleira2.setFill(Color.rgb(110, 125, 115));
+
+                Rectangle remedio1 = new Rectangle(
+                        1001, 110, 8, 14
+                );
+                remedio1.setFill(Color.rgb(220, 225, 205));
+
+                Rectangle remedio2 = new Rectangle(
+                        1013, 112, 9, 12
+                );
+                remedio2.setFill(Color.rgb(190, 210, 225));
+
+                Rectangle remedio3 = new Rectangle(
+                        1001, 132, 10, 14
+                );
+                remedio3.setFill(Color.rgb(220, 190, 155));
+
+                Rectangle remedio4 = new Rectangle(
+                        1015, 133, 10, 13
+                );
+                remedio4.setFill(Color.rgb(195, 205, 220));
+
+
+                // =========================
+                // MESA DE ATENDIMENTO
+                // =========================
+
+                Rectangle sombraMesa = new Rectangle(
+                        992, 198, 58, 28
+                );
+                sombraMesa.setFill(Color.rgb(60, 50, 40, 0.20));
+
+                Rectangle mesa = new Rectangle(
+                        990, 190, 55, 25
+                );
+                mesa.setFill(Color.rgb(130, 95, 65));
+                mesa.setStroke(Color.rgb(75, 50, 35));
+                mesa.setStrokeWidth(2);
+
+                Rectangle papel = new Rectangle(
+                        996, 194, 18, 13
+                );
+                papel.setFill(Color.rgb(235, 230, 210));
+
+                Rectangle caneta = new Rectangle(
+                        1017, 197, 12, 2
+                );
+                caneta.setFill(Color.rgb(55, 75, 100));
+
+
+                // =========================
+                // LIXEIRA HOSPITALAR
+                // =========================
+
+                Rectangle lixeira = new Rectangle(
+                        960, 190, 20, 28
+                );
+                lixeira.setFill(Color.rgb(90, 155, 135));
+                lixeira.setStroke(Color.rgb(50, 95, 80));
+                lixeira.setStrokeWidth(2);
+                lixeira.setArcWidth(5);
+                lixeira.setArcHeight(5);
+
+                Rectangle tampaLixeira = new Rectangle(
+                        957, 187, 26, 5
+                );
+                tampaLixeira.setFill(Color.rgb(65, 120, 100));
+
+
+                // =========================
+                // ADICIONAR AO MAPA
+                // =========================
+
+                mapa.getChildren().addAll(
+                        sombraMaca1,
+                        estruturaMaca1, colchao1,
+                        lencol1, dobraLencol1, travesseiro1,
+
+                        sombraMaca2,
+                        estruturaMaca2, colchao2,
+                        lencol2, dobraLencol2, travesseiro2,
+
+                        suporte1, gancho1, bolsa1,
+                        suporte2, gancho2, bolsa2,
+
+                        sombraArmario, armario, portaArmario,
+                        prateleira1, prateleira2,
+                        remedio1, remedio2,
+                        remedio3, remedio4,
+
+                        sombraMesa, mesa, papel, caneta,
+
+                        lixeira, tampaLixeira
+                );
+        }
+
+
+
+
+        
+        private void criarMobiliaGuardas() {
+
+                // =========================
+                // MESA DE CONTROLE
+                // =========================
+
+                Rectangle sombraMesa = new Rectangle(
+                        927, 110, 115, 58
+                );
+                sombraMesa.setFill(Color.rgb(50, 45, 40, 0.22));
+
+                // Pés da mesa
+                Rectangle peMesa1 = new Rectangle(
+                        930, 145, 8, 20
+                );
+                Rectangle peMesa2 = new Rectangle(
+                        1030, 145, 8, 20
+                );
+
+                peMesa1.setFill(Color.rgb(75, 55, 40));
+                peMesa2.setFill(Color.rgb(75, 55, 40));
+
+                Rectangle mesa = new Rectangle(
+                        925, 105, 110, 45
+                );
+                mesa.setFill(Color.rgb(125, 90, 65));
+                mesa.setStroke(Color.rgb(65, 45, 35));
+                mesa.setStrokeWidth(2);
+
+                Rectangle detalheMesa = new Rectangle(
+                        929, 110, 102, 3
+                );
+                detalheMesa.setFill(Color.rgb(165, 125, 90));
+
+                // Gaveta
+                Rectangle gaveta = new Rectangle(
+                        960, 130, 40, 12
+                );
+                gaveta.setFill(Color.rgb(100, 70, 50));
+                gaveta.setStroke(Color.rgb(65, 45, 35));
+
+                Rectangle puxador = new Rectangle(
+                        976, 134, 8, 3
+                );
+                puxador.setFill(Color.rgb(195, 175, 125));
+
+
+                // =========================
+                // MONITOR 1
+                // =========================
+
+                Rectangle baseMonitor1 = new Rectangle(
+                        947, 100, 14, 5
+                );
+                baseMonitor1.setFill(Color.rgb(45, 50, 55));
+
+                Rectangle monitor1 = new Rectangle(
+                        935, 75, 38, 28
+                );
+                monitor1.setFill(Color.rgb(40, 45, 50));
+                monitor1.setStroke(Color.rgb(20, 25, 30));
+                monitor1.setStrokeWidth(2);
+
+                Rectangle tela1 = new Rectangle(
+                        939, 79, 30, 20
+                );
+                tela1.setFill(Color.rgb(85, 140, 150));
+
+                Rectangle detalheTela1 = new Rectangle(
+                        942, 83, 23, 2
+                );
+                detalheTela1.setFill(Color.rgb(145, 195, 185));
+
+
+                // =========================
+                // MONITOR 2
+                // =========================
+
+                Rectangle baseMonitor2 = new Rectangle(
+                        997, 100, 14, 5
+                );
+                baseMonitor2.setFill(Color.rgb(45, 50, 55));
+
+                Rectangle monitor2 = new Rectangle(
+                        985, 75, 38, 28
+                );
+                monitor2.setFill(Color.rgb(40, 45, 50));
+                monitor2.setStroke(Color.rgb(20, 25, 30));
+                monitor2.setStrokeWidth(2);
+
+                Rectangle tela2 = new Rectangle(
+                        989, 79, 30, 20
+                );
+                tela2.setFill(Color.rgb(85, 140, 150));
+
+                Rectangle detalheTela2 = new Rectangle(
+                        992, 83, 23, 2
+                );
+                detalheTela2.setFill(Color.rgb(145, 195, 185));
+
+
+                // =========================
+                // TECLADO E DOCUMENTOS
+                // =========================
+
+                Rectangle teclado = new Rectangle(
+                        950, 117, 45, 9
+                );
+                teclado.setFill(Color.rgb(55, 60, 65));
+                teclado.setStroke(Color.rgb(30, 35, 40));
+
+                Rectangle documento = new Rectangle(
+                        1000, 115, 22, 17
+                );
+                documento.setFill(Color.rgb(225, 220, 200));
+                documento.setStroke(Color.rgb(150, 145, 125));
+
+                Rectangle linhaDocumento = new Rectangle(
+                        1004, 120, 14, 2
+                );
+                linhaDocumento.setFill(Color.rgb(150, 150, 140));
+
+
+                // =========================
+                // CADEIRA
+                // =========================
+
+                Rectangle sombraCadeira = new Rectangle(
+                        957, 180, 47, 32
+                );
+                sombraCadeira.setFill(Color.rgb(40, 40, 40, 0.20));
+
+                Rectangle encostoCadeira = new Rectangle(
+                        960, 165, 38, 22
+                );
+                encostoCadeira.setFill(Color.rgb(65, 80, 100));
+                encostoCadeira.setStroke(Color.rgb(35, 45, 60));
+                encostoCadeira.setStrokeWidth(2);
+                encostoCadeira.setArcWidth(8);
+                encostoCadeira.setArcHeight(8);
+
+                Rectangle assentoCadeira = new Rectangle(
+                        955, 185, 48, 25
+                );
+                assentoCadeira.setFill(Color.rgb(85, 100, 120));
+                assentoCadeira.setStroke(Color.rgb(35, 45, 60));
+                assentoCadeira.setStrokeWidth(2);
+                assentoCadeira.setArcWidth(6);
+                assentoCadeira.setArcHeight(6);
+
+                Rectangle baseCadeira = new Rectangle(
+                        975, 207, 8, 9
+                );
+                baseCadeira.setFill(Color.rgb(55, 60, 65));
+
+
+                // =========================
+                // PAINEL DE CÂMERAS
+                // =========================
+
+                Rectangle sombraPainel = new Rectangle(
+                        1082, 90, 78, 68
+                );
+                sombraPainel.setFill(Color.rgb(40, 45, 50, 0.20));
+
+                Rectangle painel = new Rectangle(
+                        1080, 85, 75, 65
+                );
+                painel.setFill(Color.rgb(50, 60, 65));
+                painel.setStroke(Color.rgb(25, 35, 40));
+                painel.setStrokeWidth(3);
+
+                Color corCamera = Color.rgb(85, 135, 125);
+
+                Rectangle camera1 = new Rectangle(1087, 92, 28, 23);
+                Rectangle camera2 = new Rectangle(1120, 92, 28, 23);
+                Rectangle camera3 = new Rectangle(1087, 120, 28, 23);
+                Rectangle camera4 = new Rectangle(1120, 120, 28, 23);
+
+                camera1.setFill(corCamera);
+                camera2.setFill(Color.rgb(105, 125, 145));
+                camera3.setFill(Color.rgb(125, 140, 115));
+                camera4.setFill(Color.rgb(95, 130, 145));
+
+                // Linhas de monitoramento
+                Rectangle linhaCamera1 = new Rectangle(1090, 97, 20, 2);
+                Rectangle linhaCamera2 = new Rectangle(1123, 97, 20, 2);
+                Rectangle linhaCamera3 = new Rectangle(1090, 125, 20, 2);
+                Rectangle linhaCamera4 = new Rectangle(1123, 125, 20, 2);
+
+                linhaCamera1.setFill(Color.rgb(175, 200, 185));
+                linhaCamera2.setFill(Color.rgb(175, 200, 185));
+                linhaCamera3.setFill(Color.rgb(175, 200, 185));
+                linhaCamera4.setFill(Color.rgb(175, 200, 185));
+
+
+                // =========================
+                // ARMÁRIO DE EQUIPAMENTOS
+                // =========================
+
+                Rectangle sombraArmario = new Rectangle(
+                        1082, 180, 78, 48
+                );
+                sombraArmario.setFill(Color.rgb(40, 45, 50, 0.20));
+
+                Rectangle armario = new Rectangle(
+                        1080, 175, 75, 45
+                );
+                armario.setFill(Color.rgb(125, 140, 150));
+                armario.setStroke(Color.rgb(55, 65, 75));
+                armario.setStrokeWidth(2);
+
+                Rectangle portaEsquerda = new Rectangle(
+                        1085, 180, 32, 35
+                );
+                portaEsquerda.setFill(Color.rgb(155, 165, 170));
+                portaEsquerda.setStroke(Color.rgb(85, 95, 100));
+
+                Rectangle portaDireita = new Rectangle(
+                        1119, 180, 31, 35
+                );
+                portaDireita.setFill(Color.rgb(155, 165, 170));
+                portaDireita.setStroke(Color.rgb(85, 95, 100));
+
+                Rectangle puxador1 = new Rectangle(
+                        1110, 193, 3, 8
+                );
+                Rectangle puxador2 = new Rectangle(
+                        1122, 193, 3, 8
+                );
+
+                puxador1.setFill(Color.rgb(65, 70, 75));
+                puxador2.setFill(Color.rgb(65, 70, 75));
+
+
+                // =========================
+                // ADICIONAR AO MAPA
+                // =========================
+
+                mapa.getChildren().addAll(
+                        sombraMesa,
+                        peMesa1, peMesa2,
+                        mesa, detalheMesa,
+                        gaveta, puxador,
+
+                        baseMonitor1, monitor1,
+                        tela1, detalheTela1,
+
+                        baseMonitor2, monitor2,
+                        tela2, detalheTela2,
+
+                        teclado, documento, linhaDocumento,
+
+                        sombraCadeira,
+                        encostoCadeira, assentoCadeira,
+                        baseCadeira,
+
+                        sombraPainel, painel,
+                        camera1, camera2, camera3, camera4,
+                        linhaCamera1, linhaCamera2,
+                        linhaCamera3, linhaCamera4,
+
+                        sombraArmario, armario,
+                        portaEsquerda, portaDireita,
+                        puxador1, puxador2
+                );
+        }
+
+
+
+        
+        private void criarMobiliaSeguranca() {
+
+                // =========================
+                // PAINEL PRINCIPAL
+                // =========================
+
+                Rectangle sombraPainel = new Rectangle(1239, 69, 145, 85);
+                sombraPainel.setFill(Color.rgb(30, 35, 40, 0.25));
+
+                Rectangle painel = new Rectangle(1235, 65, 145, 85);
+                painel.setFill(Color.rgb(45, 55, 65));
+                painel.setStroke(Color.rgb(25, 30, 35));
+                painel.setStrokeWidth(3);
+
+                Rectangle bordaInterna = new Rectangle(1240, 70, 135, 75);
+                bordaInterna.setFill(Color.rgb(65, 75, 85));
+                bordaInterna.setStroke(Color.rgb(35, 40, 45));
+
+                // SEIS TELAS DE MONITORAMENTO
+
+                Color corTela = Color.rgb(65, 115, 125);
+
+                Rectangle tela1 = new Rectangle(1243, 73, 40, 30);
+                Rectangle tela2 = new Rectangle(1287, 73, 40, 30);
+                Rectangle tela3 = new Rectangle(1331, 73, 40, 30);
+
+                Rectangle tela4 = new Rectangle(1243, 110, 40, 30);
+                Rectangle tela5 = new Rectangle(1287, 110, 40, 30);
+                Rectangle tela6 = new Rectangle(1331, 110, 40, 30);
+
+                Rectangle[] telas = {
+                        tela1, tela2, tela3,
+                        tela4, tela5, tela6
+                };
+
+                for (Rectangle tela : telas) {
+                        tela.setFill(corTela);
+                        tela.setStroke(Color.rgb(25, 35, 40));
+                        tela.setStrokeWidth(2);
+                }
+
+                // Detalhes das imagens nas câmeras
+                Rectangle detalhe1 = new Rectangle(1248, 80, 28, 2);
+                Rectangle detalhe2 = new Rectangle(1292, 80, 28, 2);
+                Rectangle detalhe3 = new Rectangle(1336, 80, 28, 2);
+
+                Rectangle detalhe4 = new Rectangle(1248, 117, 28, 2);
+                Rectangle detalhe5 = new Rectangle(1292, 117, 28, 2);
+                Rectangle detalhe6 = new Rectangle(1336, 117, 28, 2);
+
+                Rectangle[] detalhes = {
+                        detalhe1, detalhe2, detalhe3,
+                        detalhe4, detalhe5, detalhe6
+                };
+
+                for (Rectangle detalhe : detalhes) {
+                        detalhe.setFill(Color.rgb(165, 195, 175));
+                }
+
+                // Pequenos indicadores do painel
+                Rectangle indicador1 = new Rectangle(1350, 74, 5, 5);
+                Rectangle indicador2 = new Rectangle(1359, 74, 5, 5);
+
+                indicador1.setFill(Color.LIMEGREEN);
+                indicador2.setFill(Color.ORANGE);
+
+
+                // =========================
+                // MESA DE CONTROLE
+                // =========================
+
+                Rectangle sombraMesa = new Rectangle(1239, 174, 145, 35);
+                sombraMesa.setFill(Color.rgb(30, 30, 30, 0.22));
+
+                Rectangle peMesa1 = new Rectangle(1245, 198, 8, 15);
+                Rectangle peMesa2 = new Rectangle(1362, 198, 8, 15);
+
+                peMesa1.setFill(Color.rgb(65, 50, 40));
+                peMesa2.setFill(Color.rgb(65, 50, 40));
+
+                Rectangle mesa = new Rectangle(1235, 170, 145, 35);
+                mesa.setFill(Color.rgb(115, 85, 65));
+                mesa.setStroke(Color.rgb(55, 45, 40));
+                mesa.setStrokeWidth(2);
+
+                Rectangle detalheMesa = new Rectangle(1240, 174, 135, 3);
+                detalheMesa.setFill(Color.rgb(160, 120, 85));
+
+                // Gaveta central
+                Rectangle gaveta = new Rectangle(1285, 190, 45, 10);
+                gaveta.setFill(Color.rgb(90, 65, 50));
+                gaveta.setStroke(Color.rgb(55, 45, 35));
+
+                Rectangle puxador = new Rectangle(1302, 193, 10, 3);
+                puxador.setFill(Color.rgb(195, 175, 135));
+
+
+                // =========================
+                // COMPUTADOR 1
+                // =========================
+
+                Rectangle computador1 = new Rectangle(1250, 153, 35, 22);
+                computador1.setFill(Color.rgb(35, 40, 45));
+                computador1.setStroke(Color.rgb(20, 25, 30));
+                computador1.setStrokeWidth(2);
+
+                Rectangle telaComputador1 = new Rectangle(1254, 157, 27, 14);
+                telaComputador1.setFill(Color.rgb(75, 145, 155));
+
+                Rectangle baseComputador1 = new Rectangle(1261, 175, 13, 3);
+                baseComputador1.setFill(Color.rgb(45, 50, 55));
+
+
+                // =========================
+                // COMPUTADOR 2
+                // =========================
+
+                Rectangle computador2 = new Rectangle(1325, 153, 35, 22);
+                computador2.setFill(Color.rgb(35, 40, 45));
+                computador2.setStroke(Color.rgb(20, 25, 30));
+                computador2.setStrokeWidth(2);
+
+                Rectangle telaComputador2 = new Rectangle(1329, 157, 27, 14);
+                telaComputador2.setFill(Color.rgb(75, 145, 155));
+
+                Rectangle baseComputador2 = new Rectangle(1336, 175, 13, 3);
+                baseComputador2.setFill(Color.rgb(45, 50, 55));
+
+
+                // =========================
+                // TECLADOS
+                // =========================
+
+                Rectangle teclado1 = new Rectangle(1250, 180, 30, 6);
+                Rectangle teclado2 = new Rectangle(1325, 180, 30, 6);
+
+                teclado1.setFill(Color.rgb(45, 50, 55));
+                teclado2.setFill(Color.rgb(45, 50, 55));
+
+
+                // =========================
+                // RACK DE SERVIDORES
+                // =========================
+
+                Rectangle sombraRack = new Rectangle(1444, 69, 75, 115);
+                sombraRack.setFill(Color.rgb(30, 30, 30, 0.22));
+
+                Rectangle rack = new Rectangle(1440, 65, 75, 115);
+                rack.setFill(Color.rgb(50, 60, 70));
+                rack.setStroke(Color.rgb(25, 30, 35));
+                rack.setStrokeWidth(3);
+
+                Rectangle lateralRack = new Rectangle(1508, 69, 3, 107);
+                lateralRack.setFill(Color.rgb(85, 95, 105));
+
+                // SERVIDORES
+
+                Rectangle servidor1 = new Rectangle(1447, 73, 61, 28);
+                Rectangle servidor2 = new Rectangle(1447, 108, 61, 28);
+                Rectangle servidor3 = new Rectangle(1447, 143, 61, 28);
+
+                Rectangle[] servidores = {
+                        servidor1, servidor2, servidor3
+                };
+
+                for (Rectangle servidor : servidores) {
+                        servidor.setFill(Color.rgb(90, 105, 115));
+                        servidor.setStroke(Color.rgb(35, 45, 50));
+                        servidor.setStrokeWidth(2);
+                }
+
+                // Linhas de ventilação
+                Rectangle ventilacao1 = new Rectangle(1453, 80, 25, 2);
+                Rectangle ventilacao2 = new Rectangle(1453, 85, 25, 2);
+                Rectangle ventilacao3 = new Rectangle(1453, 90, 25, 2);
+
+                Rectangle ventilacao4 = new Rectangle(1453, 115, 25, 2);
+                Rectangle ventilacao5 = new Rectangle(1453, 120, 25, 2);
+                Rectangle ventilacao6 = new Rectangle(1453, 125, 25, 2);
+
+                Rectangle ventilacao7 = new Rectangle(1453, 150, 25, 2);
+                Rectangle ventilacao8 = new Rectangle(1453, 155, 25, 2);
+                Rectangle ventilacao9 = new Rectangle(1453, 160, 25, 2);
+
+                Rectangle[] ventilacoes = {
+                        ventilacao1, ventilacao2, ventilacao3,
+                        ventilacao4, ventilacao5, ventilacao6,
+                        ventilacao7, ventilacao8, ventilacao9
+                };
+
+                for (Rectangle ventilacao : ventilacoes) {
+                        ventilacao.setFill(Color.rgb(40, 50, 55));
+                }
+
+                // INDICADORES DOS SERVIDORES
+
+                Rectangle led1 = new Rectangle(1495, 82, 5, 5);
+                Rectangle led2 = new Rectangle(1495, 117, 5, 5);
+                Rectangle led3 = new Rectangle(1495, 152, 5, 5);
+
+                led1.setFill(Color.LIMEGREEN);
+                led2.setFill(Color.LIMEGREEN);
+                led3.setFill(Color.LIMEGREEN);
+
+
+                // =========================
+                // ARMÁRIO DE EQUIPAMENTOS
+                // =========================
+
+                Rectangle sombraArmario = new Rectangle(1444, 194, 75, 35);
+                sombraArmario.setFill(Color.rgb(30, 30, 30, 0.20));
+
+                Rectangle armario = new Rectangle(1440, 190, 75, 35);
+                armario.setFill(Color.rgb(125, 140, 150));
+                armario.setStroke(Color.rgb(55, 65, 75));
+                armario.setStrokeWidth(2);
+
+                Rectangle porta1 = new Rectangle(1445, 194, 31, 27);
+                Rectangle porta2 = new Rectangle(1479, 194, 31, 27);
+
+                porta1.setFill(Color.rgb(150, 160, 165));
+                porta2.setFill(Color.rgb(150, 160, 165));
+
+                porta1.setStroke(Color.rgb(75, 85, 90));
+                porta2.setStroke(Color.rgb(75, 85, 90));
+
+                Rectangle puxador1 = new Rectangle(1470, 204, 3, 7);
+                Rectangle puxador2 = new Rectangle(1481, 204, 3, 7);
+
+                puxador1.setFill(Color.rgb(55, 60, 65));
+                puxador2.setFill(Color.rgb(55, 60, 65));
+
+
+                // =========================
+                // ADICIONAR AO MAPA
+                // =========================
+
+                mapa.getChildren().addAll(
+                        sombraPainel,
+                        painel, bordaInterna,
+                        tela1, tela2, tela3,
+                        tela4, tela5, tela6,
+                        detalhe1, detalhe2, detalhe3,
+                        detalhe4, detalhe5, detalhe6,
+                        indicador1, indicador2,
+
+                        sombraMesa,
+                        peMesa1, peMesa2,
+                        mesa, detalheMesa,
+                        gaveta, puxador,
+
+                        computador1, telaComputador1, baseComputador1,
+                        computador2, telaComputador2, baseComputador2,
+                        teclado1, teclado2,
+
+                        sombraRack,
+                        rack, lateralRack,
+                        servidor1, servidor2, servidor3,
+                        ventilacao1, ventilacao2, ventilacao3,
+                        ventilacao4, ventilacao5, ventilacao6,
+                        ventilacao7, ventilacao8, ventilacao9,
+                        led1, led2, led3,
+
+                        sombraArmario,
+                        armario, porta1, porta2,
+                        puxador1, puxador2
+                );
+        }
+
+
+        private void criarDetalhesAlojamento() {
+
+                // =========================
+                // BANCO 1
+                // =========================
+
+                Rectangle sombraBanco1 = new Rectangle(
+                        105, 285, 100, 35
+                );
+                sombraBanco1.setFill(Color.rgb(70, 60, 45, 0.20));
+
+                Rectangle pernasBanco1 = new Rectangle(
+                        115, 275, 80, 30
+                );
+                pernasBanco1.setFill(Color.rgb(75, 55, 40));
+
+                Rectangle assentoBanco1 = new Rectangle(
+                        105, 270, 100, 12
+                );
+                assentoBanco1.setFill(Color.rgb(135, 90, 55));
+                assentoBanco1.setStroke(Color.rgb(75, 50, 35));
+                assentoBanco1.setStrokeWidth(2);
+
+                Rectangle detalheBanco1 = new Rectangle(
+                        112, 273, 86, 2
+                );
+                detalheBanco1.setFill(Color.rgb(175, 125, 80));
+
+
+                // =========================
+                // BANCO 2
+                // =========================
+
+                Rectangle sombraBanco2 = new Rectangle(
+                        355, 285, 100, 35
+                );
+                sombraBanco2.setFill(Color.rgb(70, 60, 45, 0.20));
+
+                Rectangle pernasBanco2 = new Rectangle(
+                        365, 275, 80, 30
+                );
+                pernasBanco2.setFill(Color.rgb(75, 55, 40));
+
+                Rectangle assentoBanco2 = new Rectangle(
+                        355, 270, 100, 12
+                );
+                assentoBanco2.setFill(Color.rgb(135, 90, 55));
+                assentoBanco2.setStroke(Color.rgb(75, 50, 35));
+                assentoBanco2.setStrokeWidth(2);
+
+                Rectangle detalheBanco2 = new Rectangle(
+                        362, 273, 86, 2
+                );
+                detalheBanco2.setFill(Color.rgb(175, 125, 80));
+
+
+                // =========================
+                // QUADRO DE AVISOS
+                // =========================
+
+                Rectangle sombraQuadro = new Rectangle(
+                        245, 235, 100, 65
+                );
+                sombraQuadro.setFill(Color.rgb(60, 50, 40, 0.18));
+
+                Rectangle quadro = new Rectangle(
+                        240, 230, 100, 65
+                );
+                quadro.setFill(Color.rgb(90, 65, 45));
+                quadro.setStroke(Color.rgb(55, 40, 30));
+                quadro.setStrokeWidth(3);
+
+                Rectangle papel1 = new Rectangle(
+                        250, 240, 35, 20
+                );
+                papel1.setFill(Color.rgb(235, 225, 190));
+
+                Rectangle papel2 = new Rectangle(
+                        295, 240, 35, 20
+                );
+                papel2.setFill(Color.rgb(220, 215, 195));
+
+                Rectangle papel3 = new Rectangle(
+                        260, 268, 60, 15
+                );
+                papel3.setFill(Color.rgb(195, 185, 155));
+
+
+                // =========================
+                // LIXEIRA
+                // =========================
+
+                Rectangle sombraLixeira = new Rectangle(
+                        475, 285, 27, 35
+                );
+                sombraLixeira.setFill(Color.rgb(60, 50, 40, 0.20));
+
+                Rectangle lixeira = new Rectangle(
+                        475, 280, 25, 32
+                );
+                lixeira.setFill(Color.rgb(105, 115, 110));
+                lixeira.setStroke(Color.rgb(55, 65, 60));
+                lixeira.setStrokeWidth(2);
+                lixeira.setArcWidth(5);
+                lixeira.setArcHeight(5);
+
+                Rectangle tampaLixeira = new Rectangle(
+                        472, 277, 31, 5
+                );
+                tampaLixeira.setFill(Color.rgb(75, 85, 80));
+                tampaLixeira.setStroke(Color.rgb(45, 55, 50));
+
+
+                // =========================
+                // DETALHES DO PISO
+                // =========================
+
+                Rectangle linhaPiso1 = new Rectangle(
+                        220, 325, 100, 2
+                );
+                linhaPiso1.setFill(Color.rgb(145, 135, 115, 0.35));
+
+                Rectangle linhaPiso2 = new Rectangle(
+                        220, 335, 100, 2
+                );
+                linhaPiso2.setFill(Color.rgb(145, 135, 115, 0.35));
+
+
+                // ADICIONA TODOS OS ELEMENTOS
+                mapa.getChildren().addAll(
+                        sombraBanco1,
+                        pernasBanco1,
+                        assentoBanco1,
+                        detalheBanco1,
+
+                        sombraBanco2,
+                        pernasBanco2,
+                        assentoBanco2,
+                        detalheBanco2,
+
+                        sombraQuadro,
+                        quadro,
+                        papel1,
+                        papel2,
+                        papel3,
+
+                        sombraLixeira,
+                        lixeira,
+                        tampaLixeira,
+
+                        linhaPiso1,
+                        linhaPiso2
+                );
+        }
+
+
 }

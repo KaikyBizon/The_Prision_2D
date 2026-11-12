@@ -47,7 +47,7 @@ public class Main extends GameApplication {
 
         FXGL.getGameScene()
                 .getViewport()
-                .setBounds(0, 0, 1600, 1200);
+                .setBounds(0, 0, 2000, 1500);
 
         // Título fixo na tela
         Text titulo = new Text(
