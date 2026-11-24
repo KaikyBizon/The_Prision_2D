@@ -10,7 +10,11 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
 
+import javafx.animation.AnimationTimer;
+import java.util.Random;
+
 import java.util.List;
+import java.util.ArrayList;
 import javafx.scene.shape.Rectangle;
 
 public class Main extends GameApplication {
@@ -18,9 +22,13 @@ public class Main extends GameApplication {
     private MapaPrisao mapa;
     private Jogador jogador;
     private Entity jogadorEntidade;
+    private final List<Entity> npcs = new ArrayList<>();
 
     private static final double VELOCIDADE = 5;
     private static final double TAMANHO_JOGADOR = 30;
+
+    private final Random random = new Random();
+    private AnimationTimer temporizadorNPC;
 
     @Override
     protected void initSettings(GameSettings settings) {
@@ -40,6 +48,9 @@ public class Main extends GameApplication {
 
         // Cria o personagem
         criarJogador();
+
+        criarNPCs();
+        movimentarNPCs();
 
         // Configura a câmera
         FXGL.getGameScene().getViewport()
@@ -67,7 +78,7 @@ public class Main extends GameApplication {
         jogador = new Jogador(600, 400, 30);
 
         jogadorEntidade = FXGL.entityBuilder()
-                .at(600, 400)
+                .at(400, 340)
                 .view(jogador.getVisual())
                 .buildAndAttach();
 
@@ -122,4 +133,102 @@ public class Main extends GameApplication {
 
         return false;
     }
+
+    private void criarNPCs() {
+
+        // =========================
+        // GUARDAS
+        // =========================
+
+        adicionarNPC(NPC.Tipo.GUARDA, 1000, 300);
+        adicionarNPC(NPC.Tipo.GUARDA, 1500, 665);
+
+        // =========================
+        // PRISIONEIROS
+        // =========================
+
+        adicionarNPC(NPC.Tipo.PRISIONEIRO, 1300, 450);
+        adicionarNPC(NPC.Tipo.PRISIONEIRO, 300, 900);
+        adicionarNPC(NPC.Tipo.PRISIONEIRO, 650, 350);
+    }
+
+    private void adicionarNPC(NPC.Tipo tipo, double x, double y) {
+
+        NPC npc = new NPC(tipo);
+
+        Entity entidade = FXGL.entityBuilder()
+                .at(x, y)
+                .view(npc.getVisual())
+                .buildAndAttach();
+
+        entidade.setProperty("npc", npc);
+
+        npcs.add(entidade);
+    }
+
+
+
+    private void movimentarNPCs() {
+
+        temporizadorNPC = new AnimationTimer() {
+
+            private long ultimoMovimento = 0;
+            private long ultimaDirecao = 0;
+
+            @Override
+            public void handle(long agora) {
+
+                // Troca a direção a cada 2 segundos
+                if (agora - ultimaDirecao >= 2000000000L) {
+
+                    ultimaDirecao = agora;
+
+                    for (Entity entidade : npcs) {
+
+                        NPC npc = (NPC) entidade.getObject("npc");
+
+                        if (npc.getTipo() != NPC.Tipo.PRISIONEIRO) {
+                            continue;
+                        }
+
+                        double dx = random.nextInt(3) - 1;
+                        double dy = random.nextInt(3) - 1;
+
+                        if (dx == 0 && dy == 0) {
+                            dx = 1;
+                        }
+
+                        npc.setDirecao(dx, dy);
+                    }
+                }
+
+                // Controla a velocidade do movimento
+                if (agora - ultimoMovimento < 16000000L) {
+                    return;
+                }
+
+                ultimoMovimento = agora;
+
+                for (Entity entidade : npcs) {
+
+                    NPC npc = (NPC) entidade.getObject("npc");
+
+                    if (npc.getTipo() != NPC.Tipo.PRISIONEIRO) {
+                        continue;
+                    }
+
+                    double novoX = entidade.getX()
+                            + npc.getDirecaoX() * npc.getVelocidade();
+
+                    double novoY = entidade.getY()
+                            + npc.getDirecaoY() * npc.getVelocidade();
+
+                    entidade.setPosition(novoX, novoY);
+                }
+            }
+        };
+
+        temporizadorNPC.start();
+    }
+
 }

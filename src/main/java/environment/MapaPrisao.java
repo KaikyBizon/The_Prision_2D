@@ -11,8 +11,8 @@ import java.util.List;
 
 public class MapaPrisao {
 
-    public static final double LARGURA = 2000;
-    public static final double ALTURA = 1500;
+    public static final double LARGURA = 1925;
+    public static final double ALTURA = 1200;
 
     private final Group mapa = new Group();
 
@@ -37,32 +37,32 @@ public class MapaPrisao {
         criarSalaComPorta(1100, 30, 280, 220, "GUARDAS", Color.rgb(180, 190, 205), 80);
         criarMobiliaGuardas();
 
-        criarSalaComPorta(1410, 30, 350, 220, "SEGURANÇA", Color.rgb(180, 190, 205), 80);
+        criarSalaComPorta(1410, 30, 450, 220, "SEGURANÇA", Color.rgb(180, 190, 205), 80);
         criarMobiliaSeguranca();
 
         // CORREDOR NORTE
-        criarCorredor(590, 270, 970, 90, "CORREDOR NORTE", Color.rgb(210, 205, 190));
+        criarCorredor(790, 270, 1110, 90, "CORREDOR NORTE", Color.rgb(210, 205, 190));
 
         criarLigacaoCorredores();
 
         // SETOR CENTRAL
         criarSalaComPortaSuperior(
-                690, 380, 200, 220,
+                920, 380, 200, 220,
                 "ACADEMIA",
                 Color.rgb(190, 205, 175),
                 80
         );
 
         criarSalaComPortaSuperior(
-        920, 380, 640, 220,
+        1150, 380, 750, 220,
         "PÁTIO",
         Color.rgb(145, 185, 125),
         100
-);
+        );
 
         // CORREDOR PRINCIPAL
         criarCorredorPrincipal(
-        30, 630, 1530, 100,
+        30, 630, 1870, 100,
         "CORREDOR PRINCIPAL",
         Color.rgb(210, 205, 190)
 );
@@ -80,6 +80,9 @@ public class MapaPrisao {
         criarSalaComPortaSuperior(810, 760, 300, 240, "LAVANDERIA",
                 Color.rgb(175, 195, 205), 80);
 
+        criarSalaComPortaSuperior(1600, 760, 300, 240, "VISITAS",
+                Color.rgb(205, 190, 175), 80);
+
         criarSalaComDuasPortas(
         1140, 760, 420, 240,
         "DEPÓSITO",
@@ -94,6 +97,11 @@ public class MapaPrisao {
         Color.rgb(175, 190, 205),
         80
 );
+
+        criarSalaComPortaSuperior(1600, 1030, 300, 140, "ADMINISTRAÇÃO",
+                Color.rgb(185, 195, 205), 80);
+
+        criarMobiliaAmbientes();
 
         // PAREDES EXTERNAS
         criarParede(0, 0, LARGURA, 25);
@@ -138,10 +146,7 @@ public class MapaPrisao {
 
 private void criarAlojamento() {
 
-    double x = 30;
-    double y = 55;
-    double largura = 760;
-    double altura = 650;
+    double x = 30, y = 55, largura = 760, altura = 575;
 
     criarPiso(x, y, largura, altura,
             Color.rgb(210, 185, 145));
@@ -305,23 +310,26 @@ private void criarCelas() {
         }
         }
 
-    private void criarCorredor(
-        double x, double y,
-        double largura, double altura,
-        String nome, Color cor
+    
+        private void criarCorredor(
+                double x, double y,
+                double largura, double altura,
+                String nome, Color cor
         ) {
         criarPiso(x, y, largura, altura, cor);
 
-        // Parede superior: portas da enfermaria, guardas e segurança
-        criarParede(590, 270, 100, 5);
-        criarParede(770, 270, 230, 5);
-        criarParede(1080, 270, 265, 5);
-        criarParede(1425, 270, 135, 5);
+        // Parede superior: aberturas alinhadas às portas das três salas
+        criarParede(790, 270, 100, 5);
+        criarParede(970, 270, 230, 5);
+        criarParede(1280, 270, 315, 5);
+        criarParede(1675, 270, 225, 5);
 
-        // Parede inferior
-        criarParede(690, 355, 60, 5);
-        criarParede(830, 355, 360, 5);
-        criarParede(1290, 355, 270, 5);
+        // Parede inferior: acesso à ligação vertical e à academia
+        criarParede(890, 355, 90, 5);
+        criarParede(1060, 355, 415, 5);
+
+        // Parede inferior: depois da porta do pátio
+        criarParede(1575, 355, 325, 5);
 
         if (!nome.isEmpty()) {
                 Text texto = new Text(x + 12, y + 28, nome);
@@ -334,6 +342,7 @@ private void criarCelas() {
                 mapa.getChildren().add(texto);
         }
         }
+
 
         private void criarCorredorPrincipal(
         double x, double y,
@@ -342,24 +351,13 @@ private void criarCelas() {
         ) {
         criarPiso(x, y, largura, altura, cor);
 
-        // Parede inferior com aberturas alinhadas às quatro salas
-
-        // Parede inferior com somente quatro portas
-
-        // Antes do refeitório
+        // Parede inferior com aberturas alinhadas às salas do setor inferior
         criarParede(30, 725, 150, 5);
-
-        // Entre refeitório e oficina
         criarParede(260, 725, 310, 5);
-
-        // Entre oficina e lavanderia
         criarParede(650, 725, 270, 5);
-
-        // Entre lavanderia e depósito
         criarParede(1000, 725, 310, 5);
-
-        // Depois do depósito
-        criarParede(1390, 725, 170, 5);
+        criarParede(1390, 725, 320, 5);
+        criarParede(1790, 725, 110, 5);
 
         if (!nome.isEmpty()) {
                 Text texto = new Text(x + 12, y + 28, nome);
@@ -371,14 +369,19 @@ private void criarCelas() {
         }
         }
 
+
         private void criarLigacaoCorredores() {
 
-                criarPiso(590, 360, 100, 270,
+                criarPiso(790, 360, 100, 270,
                         Color.rgb(210, 205, 190));
 
-                criarParede(590, 360, 5, 270);
-                criarParede(685, 360, 5, 270);
+                // Parede esquerda
+                criarParede(790, 360, 5, 270);
+
+                // Parede direita
+                criarParede(885, 360, 5, 270);
         }
+
 
         private void criarSalaComPortaSuperior(
         double x, double y,
@@ -860,42 +863,42 @@ private void criarCelas() {
                 // =========================
 
                 Rectangle sombraMesa = new Rectangle(
-                        927, 110, 115, 58
+                        1127, 110, 115, 58
                 );
                 sombraMesa.setFill(Color.rgb(50, 45, 40, 0.22));
 
                 // Pés da mesa
                 Rectangle peMesa1 = new Rectangle(
-                        930, 145, 8, 20
+                        1130, 145, 8, 20
                 );
                 Rectangle peMesa2 = new Rectangle(
-                        1030, 145, 8, 20
+                        1230, 145, 8, 20
                 );
 
                 peMesa1.setFill(Color.rgb(75, 55, 40));
                 peMesa2.setFill(Color.rgb(75, 55, 40));
 
                 Rectangle mesa = new Rectangle(
-                        925, 105, 110, 45
+                        1125, 105, 110, 45
                 );
                 mesa.setFill(Color.rgb(125, 90, 65));
                 mesa.setStroke(Color.rgb(65, 45, 35));
                 mesa.setStrokeWidth(2);
 
                 Rectangle detalheMesa = new Rectangle(
-                        929, 110, 102, 3
+                        1129, 110, 102, 3
                 );
                 detalheMesa.setFill(Color.rgb(165, 125, 90));
 
                 // Gaveta
                 Rectangle gaveta = new Rectangle(
-                        960, 130, 40, 12
+                        1160, 130, 40, 12
                 );
                 gaveta.setFill(Color.rgb(100, 70, 50));
                 gaveta.setStroke(Color.rgb(65, 45, 35));
 
                 Rectangle puxador = new Rectangle(
-                        976, 134, 8, 3
+                        1176, 134, 8, 3
                 );
                 puxador.setFill(Color.rgb(195, 175, 125));
 
@@ -905,24 +908,24 @@ private void criarCelas() {
                 // =========================
 
                 Rectangle baseMonitor1 = new Rectangle(
-                        947, 100, 14, 5
+                        1147, 100, 14, 5
                 );
                 baseMonitor1.setFill(Color.rgb(45, 50, 55));
 
                 Rectangle monitor1 = new Rectangle(
-                        935, 75, 38, 28
+                        1135, 75, 38, 28
                 );
                 monitor1.setFill(Color.rgb(40, 45, 50));
                 monitor1.setStroke(Color.rgb(20, 25, 30));
                 monitor1.setStrokeWidth(2);
 
                 Rectangle tela1 = new Rectangle(
-                        939, 79, 30, 20
+                        1139, 79, 30, 20
                 );
                 tela1.setFill(Color.rgb(85, 140, 150));
 
                 Rectangle detalheTela1 = new Rectangle(
-                        942, 83, 23, 2
+                        1142, 83, 23, 2
                 );
                 detalheTela1.setFill(Color.rgb(145, 195, 185));
 
@@ -932,24 +935,24 @@ private void criarCelas() {
                 // =========================
 
                 Rectangle baseMonitor2 = new Rectangle(
-                        997, 100, 14, 5
+                        1197, 100, 14, 5
                 );
                 baseMonitor2.setFill(Color.rgb(45, 50, 55));
 
                 Rectangle monitor2 = new Rectangle(
-                        985, 75, 38, 28
+                        1185, 75, 38, 28
                 );
                 monitor2.setFill(Color.rgb(40, 45, 50));
                 monitor2.setStroke(Color.rgb(20, 25, 30));
                 monitor2.setStrokeWidth(2);
 
                 Rectangle tela2 = new Rectangle(
-                        989, 79, 30, 20
+                        1189, 79, 30, 20
                 );
                 tela2.setFill(Color.rgb(85, 140, 150));
 
                 Rectangle detalheTela2 = new Rectangle(
-                        992, 83, 23, 2
+                        1192, 83, 23, 2
                 );
                 detalheTela2.setFill(Color.rgb(145, 195, 185));
 
@@ -959,19 +962,19 @@ private void criarCelas() {
                 // =========================
 
                 Rectangle teclado = new Rectangle(
-                        950, 117, 45, 9
+                        1150, 117, 45, 9
                 );
                 teclado.setFill(Color.rgb(55, 60, 65));
                 teclado.setStroke(Color.rgb(30, 35, 40));
 
                 Rectangle documento = new Rectangle(
-                        1000, 115, 22, 17
+                        1200, 115, 22, 17
                 );
                 documento.setFill(Color.rgb(225, 220, 200));
                 documento.setStroke(Color.rgb(150, 145, 125));
 
                 Rectangle linhaDocumento = new Rectangle(
-                        1004, 120, 14, 2
+                        1204, 120, 14, 2
                 );
                 linhaDocumento.setFill(Color.rgb(150, 150, 140));
 
@@ -981,12 +984,12 @@ private void criarCelas() {
                 // =========================
 
                 Rectangle sombraCadeira = new Rectangle(
-                        957, 180, 47, 32
+                        1157, 180, 47, 32
                 );
                 sombraCadeira.setFill(Color.rgb(40, 40, 40, 0.20));
 
                 Rectangle encostoCadeira = new Rectangle(
-                        960, 165, 38, 22
+                        1160, 165, 38, 22
                 );
                 encostoCadeira.setFill(Color.rgb(65, 80, 100));
                 encostoCadeira.setStroke(Color.rgb(35, 45, 60));
@@ -995,7 +998,7 @@ private void criarCelas() {
                 encostoCadeira.setArcHeight(8);
 
                 Rectangle assentoCadeira = new Rectangle(
-                        955, 185, 48, 25
+                        1155, 185, 48, 25
                 );
                 assentoCadeira.setFill(Color.rgb(85, 100, 120));
                 assentoCadeira.setStroke(Color.rgb(35, 45, 60));
@@ -1004,7 +1007,7 @@ private void criarCelas() {
                 assentoCadeira.setArcHeight(6);
 
                 Rectangle baseCadeira = new Rectangle(
-                        975, 207, 8, 9
+                        1175, 207, 8, 9
                 );
                 baseCadeira.setFill(Color.rgb(55, 60, 65));
 
@@ -1014,12 +1017,12 @@ private void criarCelas() {
                 // =========================
 
                 Rectangle sombraPainel = new Rectangle(
-                        1082, 90, 78, 68
+                        1282, 90, 78, 68
                 );
                 sombraPainel.setFill(Color.rgb(40, 45, 50, 0.20));
 
                 Rectangle painel = new Rectangle(
-                        1080, 85, 75, 65
+                        1280, 85, 75, 65
                 );
                 painel.setFill(Color.rgb(50, 60, 65));
                 painel.setStroke(Color.rgb(25, 35, 40));
@@ -1027,10 +1030,10 @@ private void criarCelas() {
 
                 Color corCamera = Color.rgb(85, 135, 125);
 
-                Rectangle camera1 = new Rectangle(1087, 92, 28, 23);
-                Rectangle camera2 = new Rectangle(1120, 92, 28, 23);
-                Rectangle camera3 = new Rectangle(1087, 120, 28, 23);
-                Rectangle camera4 = new Rectangle(1120, 120, 28, 23);
+                Rectangle camera1 = new Rectangle(1287, 92, 28, 23);
+                Rectangle camera2 = new Rectangle(1320, 92, 28, 23);
+                Rectangle camera3 = new Rectangle(1287, 120, 28, 23);
+                Rectangle camera4 = new Rectangle(1320, 120, 28, 23);
 
                 camera1.setFill(corCamera);
                 camera2.setFill(Color.rgb(105, 125, 145));
@@ -1038,10 +1041,10 @@ private void criarCelas() {
                 camera4.setFill(Color.rgb(95, 130, 145));
 
                 // Linhas de monitoramento
-                Rectangle linhaCamera1 = new Rectangle(1090, 97, 20, 2);
-                Rectangle linhaCamera2 = new Rectangle(1123, 97, 20, 2);
-                Rectangle linhaCamera3 = new Rectangle(1090, 125, 20, 2);
-                Rectangle linhaCamera4 = new Rectangle(1123, 125, 20, 2);
+                Rectangle linhaCamera1 = new Rectangle(1290, 97, 20, 2);
+                Rectangle linhaCamera2 = new Rectangle(1323, 97, 20, 2);
+                Rectangle linhaCamera3 = new Rectangle(1290, 125, 20, 2);
+                Rectangle linhaCamera4 = new Rectangle(1323, 125, 20, 2);
 
                 linhaCamera1.setFill(Color.rgb(175, 200, 185));
                 linhaCamera2.setFill(Color.rgb(175, 200, 185));
@@ -1054,34 +1057,34 @@ private void criarCelas() {
                 // =========================
 
                 Rectangle sombraArmario = new Rectangle(
-                        1082, 180, 78, 48
+                        1282, 180, 78, 48
                 );
                 sombraArmario.setFill(Color.rgb(40, 45, 50, 0.20));
 
                 Rectangle armario = new Rectangle(
-                        1080, 175, 75, 45
+                        1280, 175, 75, 45
                 );
                 armario.setFill(Color.rgb(125, 140, 150));
                 armario.setStroke(Color.rgb(55, 65, 75));
                 armario.setStrokeWidth(2);
 
                 Rectangle portaEsquerda = new Rectangle(
-                        1085, 180, 32, 35
+                        1285, 180, 32, 35
                 );
                 portaEsquerda.setFill(Color.rgb(155, 165, 170));
                 portaEsquerda.setStroke(Color.rgb(85, 95, 100));
 
                 Rectangle portaDireita = new Rectangle(
-                        1119, 180, 31, 35
+                        1319, 180, 31, 35
                 );
                 portaDireita.setFill(Color.rgb(155, 165, 170));
                 portaDireita.setStroke(Color.rgb(85, 95, 100));
 
                 Rectangle puxador1 = new Rectangle(
-                        1110, 193, 3, 8
+                        1310, 193, 3, 8
                 );
                 Rectangle puxador2 = new Rectangle(
-                        1122, 193, 3, 8
+                        1322, 193, 3, 8
                 );
 
                 puxador1.setFill(Color.rgb(65, 70, 75));
@@ -1130,15 +1133,15 @@ private void criarCelas() {
                 // PAINEL PRINCIPAL
                 // =========================
 
-                Rectangle sombraPainel = new Rectangle(1239, 69, 145, 85);
+                Rectangle sombraPainel = new Rectangle(1439, 69, 145, 85);
                 sombraPainel.setFill(Color.rgb(30, 35, 40, 0.25));
 
-                Rectangle painel = new Rectangle(1235, 65, 145, 85);
+                Rectangle painel = new Rectangle(1435, 65, 145, 85);
                 painel.setFill(Color.rgb(45, 55, 65));
                 painel.setStroke(Color.rgb(25, 30, 35));
                 painel.setStrokeWidth(3);
 
-                Rectangle bordaInterna = new Rectangle(1240, 70, 135, 75);
+                Rectangle bordaInterna = new Rectangle(1440, 70, 135, 75);
                 bordaInterna.setFill(Color.rgb(65, 75, 85));
                 bordaInterna.setStroke(Color.rgb(35, 40, 45));
 
@@ -1146,13 +1149,13 @@ private void criarCelas() {
 
                 Color corTela = Color.rgb(65, 115, 125);
 
-                Rectangle tela1 = new Rectangle(1243, 73, 40, 30);
-                Rectangle tela2 = new Rectangle(1287, 73, 40, 30);
-                Rectangle tela3 = new Rectangle(1331, 73, 40, 30);
+                Rectangle tela1 = new Rectangle(1443, 73, 40, 30);
+                Rectangle tela2 = new Rectangle(1487, 73, 40, 30);
+                Rectangle tela3 = new Rectangle(1531, 73, 40, 30);
 
-                Rectangle tela4 = new Rectangle(1243, 110, 40, 30);
-                Rectangle tela5 = new Rectangle(1287, 110, 40, 30);
-                Rectangle tela6 = new Rectangle(1331, 110, 40, 30);
+                Rectangle tela4 = new Rectangle(1443, 110, 40, 30);
+                Rectangle tela5 = new Rectangle(1487, 110, 40, 30);
+                Rectangle tela6 = new Rectangle(1531, 110, 40, 30);
 
                 Rectangle[] telas = {
                         tela1, tela2, tela3,
@@ -1166,13 +1169,13 @@ private void criarCelas() {
                 }
 
                 // Detalhes das imagens nas câmeras
-                Rectangle detalhe1 = new Rectangle(1248, 80, 28, 2);
-                Rectangle detalhe2 = new Rectangle(1292, 80, 28, 2);
-                Rectangle detalhe3 = new Rectangle(1336, 80, 28, 2);
+                Rectangle detalhe1 = new Rectangle(1448, 80, 28, 2);
+                Rectangle detalhe2 = new Rectangle(1492, 80, 28, 2);
+                Rectangle detalhe3 = new Rectangle(1536, 80, 28, 2);
 
-                Rectangle detalhe4 = new Rectangle(1248, 117, 28, 2);
-                Rectangle detalhe5 = new Rectangle(1292, 117, 28, 2);
-                Rectangle detalhe6 = new Rectangle(1336, 117, 28, 2);
+                Rectangle detalhe4 = new Rectangle(1448, 117, 28, 2);
+                Rectangle detalhe5 = new Rectangle(1492, 117, 28, 2);
+                Rectangle detalhe6 = new Rectangle(1536, 117, 28, 2);
 
                 Rectangle[] detalhes = {
                         detalhe1, detalhe2, detalhe3,
@@ -1184,8 +1187,8 @@ private void criarCelas() {
                 }
 
                 // Pequenos indicadores do painel
-                Rectangle indicador1 = new Rectangle(1350, 74, 5, 5);
-                Rectangle indicador2 = new Rectangle(1359, 74, 5, 5);
+                Rectangle indicador1 = new Rectangle(1550, 74, 5, 5);
+                Rectangle indicador2 = new Rectangle(1559, 74, 5, 5);
 
                 indicador1.setFill(Color.LIMEGREEN);
                 indicador2.setFill(Color.ORANGE);
@@ -1195,29 +1198,29 @@ private void criarCelas() {
                 // MESA DE CONTROLE
                 // =========================
 
-                Rectangle sombraMesa = new Rectangle(1239, 174, 145, 35);
+                Rectangle sombraMesa = new Rectangle(1439, 174, 145, 35);
                 sombraMesa.setFill(Color.rgb(30, 30, 30, 0.22));
 
-                Rectangle peMesa1 = new Rectangle(1245, 198, 8, 15);
-                Rectangle peMesa2 = new Rectangle(1362, 198, 8, 15);
+                Rectangle peMesa1 = new Rectangle(1445, 198, 8, 15);
+                Rectangle peMesa2 = new Rectangle(1562, 198, 8, 15);
 
                 peMesa1.setFill(Color.rgb(65, 50, 40));
                 peMesa2.setFill(Color.rgb(65, 50, 40));
 
-                Rectangle mesa = new Rectangle(1235, 170, 145, 35);
+                Rectangle mesa = new Rectangle(1435, 170, 145, 35);
                 mesa.setFill(Color.rgb(115, 85, 65));
                 mesa.setStroke(Color.rgb(55, 45, 40));
                 mesa.setStrokeWidth(2);
 
-                Rectangle detalheMesa = new Rectangle(1240, 174, 135, 3);
+                Rectangle detalheMesa = new Rectangle(1440, 174, 135, 3);
                 detalheMesa.setFill(Color.rgb(160, 120, 85));
 
                 // Gaveta central
-                Rectangle gaveta = new Rectangle(1285, 190, 45, 10);
+                Rectangle gaveta = new Rectangle(1485, 190, 45, 10);
                 gaveta.setFill(Color.rgb(90, 65, 50));
                 gaveta.setStroke(Color.rgb(55, 45, 35));
 
-                Rectangle puxador = new Rectangle(1302, 193, 10, 3);
+                Rectangle puxador = new Rectangle(1502, 193, 10, 3);
                 puxador.setFill(Color.rgb(195, 175, 135));
 
 
@@ -1225,15 +1228,15 @@ private void criarCelas() {
                 // COMPUTADOR 1
                 // =========================
 
-                Rectangle computador1 = new Rectangle(1250, 153, 35, 22);
+                Rectangle computador1 = new Rectangle(1450, 153, 35, 22);
                 computador1.setFill(Color.rgb(35, 40, 45));
                 computador1.setStroke(Color.rgb(20, 25, 30));
                 computador1.setStrokeWidth(2);
 
-                Rectangle telaComputador1 = new Rectangle(1254, 157, 27, 14);
+                Rectangle telaComputador1 = new Rectangle(1454, 157, 27, 14);
                 telaComputador1.setFill(Color.rgb(75, 145, 155));
 
-                Rectangle baseComputador1 = new Rectangle(1261, 175, 13, 3);
+                Rectangle baseComputador1 = new Rectangle(1461, 175, 13, 3);
                 baseComputador1.setFill(Color.rgb(45, 50, 55));
 
 
@@ -1241,15 +1244,15 @@ private void criarCelas() {
                 // COMPUTADOR 2
                 // =========================
 
-                Rectangle computador2 = new Rectangle(1325, 153, 35, 22);
+                Rectangle computador2 = new Rectangle(1525, 153, 35, 22);
                 computador2.setFill(Color.rgb(35, 40, 45));
                 computador2.setStroke(Color.rgb(20, 25, 30));
                 computador2.setStrokeWidth(2);
 
-                Rectangle telaComputador2 = new Rectangle(1329, 157, 27, 14);
+                Rectangle telaComputador2 = new Rectangle(1529, 157, 27, 14);
                 telaComputador2.setFill(Color.rgb(75, 145, 155));
 
-                Rectangle baseComputador2 = new Rectangle(1336, 175, 13, 3);
+                Rectangle baseComputador2 = new Rectangle(1536, 175, 13, 3);
                 baseComputador2.setFill(Color.rgb(45, 50, 55));
 
 
@@ -1257,8 +1260,8 @@ private void criarCelas() {
                 // TECLADOS
                 // =========================
 
-                Rectangle teclado1 = new Rectangle(1250, 180, 30, 6);
-                Rectangle teclado2 = new Rectangle(1325, 180, 30, 6);
+                Rectangle teclado1 = new Rectangle(1450, 180, 30, 6);
+                Rectangle teclado2 = new Rectangle(1525, 180, 30, 6);
 
                 teclado1.setFill(Color.rgb(45, 50, 55));
                 teclado2.setFill(Color.rgb(45, 50, 55));
@@ -1268,22 +1271,22 @@ private void criarCelas() {
                 // RACK DE SERVIDORES
                 // =========================
 
-                Rectangle sombraRack = new Rectangle(1444, 69, 75, 115);
+                Rectangle sombraRack = new Rectangle(1644, 69, 75, 115);
                 sombraRack.setFill(Color.rgb(30, 30, 30, 0.22));
 
-                Rectangle rack = new Rectangle(1440, 65, 75, 115);
+                Rectangle rack = new Rectangle(1640, 65, 75, 115);
                 rack.setFill(Color.rgb(50, 60, 70));
                 rack.setStroke(Color.rgb(25, 30, 35));
                 rack.setStrokeWidth(3);
 
-                Rectangle lateralRack = new Rectangle(1508, 69, 3, 107);
+                Rectangle lateralRack = new Rectangle(1708, 69, 3, 107);
                 lateralRack.setFill(Color.rgb(85, 95, 105));
 
                 // SERVIDORES
 
-                Rectangle servidor1 = new Rectangle(1447, 73, 61, 28);
-                Rectangle servidor2 = new Rectangle(1447, 108, 61, 28);
-                Rectangle servidor3 = new Rectangle(1447, 143, 61, 28);
+                Rectangle servidor1 = new Rectangle(1647, 73, 61, 28);
+                Rectangle servidor2 = new Rectangle(1647, 108, 61, 28);
+                Rectangle servidor3 = new Rectangle(1647, 143, 61, 28);
 
                 Rectangle[] servidores = {
                         servidor1, servidor2, servidor3
@@ -1296,17 +1299,17 @@ private void criarCelas() {
                 }
 
                 // Linhas de ventilação
-                Rectangle ventilacao1 = new Rectangle(1453, 80, 25, 2);
-                Rectangle ventilacao2 = new Rectangle(1453, 85, 25, 2);
-                Rectangle ventilacao3 = new Rectangle(1453, 90, 25, 2);
+                Rectangle ventilacao1 = new Rectangle(1653, 80, 25, 2);
+                Rectangle ventilacao2 = new Rectangle(1653, 85, 25, 2);
+                Rectangle ventilacao3 = new Rectangle(1653, 90, 25, 2);
 
-                Rectangle ventilacao4 = new Rectangle(1453, 115, 25, 2);
-                Rectangle ventilacao5 = new Rectangle(1453, 120, 25, 2);
-                Rectangle ventilacao6 = new Rectangle(1453, 125, 25, 2);
+                Rectangle ventilacao4 = new Rectangle(1653, 115, 25, 2);
+                Rectangle ventilacao5 = new Rectangle(1653, 120, 25, 2);
+                Rectangle ventilacao6 = new Rectangle(1653, 125, 25, 2);
 
-                Rectangle ventilacao7 = new Rectangle(1453, 150, 25, 2);
-                Rectangle ventilacao8 = new Rectangle(1453, 155, 25, 2);
-                Rectangle ventilacao9 = new Rectangle(1453, 160, 25, 2);
+                Rectangle ventilacao7 = new Rectangle(1653, 150, 25, 2);
+                Rectangle ventilacao8 = new Rectangle(1653, 155, 25, 2);
+                Rectangle ventilacao9 = new Rectangle(1653, 160, 25, 2);
 
                 Rectangle[] ventilacoes = {
                         ventilacao1, ventilacao2, ventilacao3,
@@ -1320,9 +1323,9 @@ private void criarCelas() {
 
                 // INDICADORES DOS SERVIDORES
 
-                Rectangle led1 = new Rectangle(1495, 82, 5, 5);
-                Rectangle led2 = new Rectangle(1495, 117, 5, 5);
-                Rectangle led3 = new Rectangle(1495, 152, 5, 5);
+                Rectangle led1 = new Rectangle(1695, 82, 5, 5);
+                Rectangle led2 = new Rectangle(1695, 117, 5, 5);
+                Rectangle led3 = new Rectangle(1695, 152, 5, 5);
 
                 led1.setFill(Color.LIMEGREEN);
                 led2.setFill(Color.LIMEGREEN);
@@ -1333,16 +1336,16 @@ private void criarCelas() {
                 // ARMÁRIO DE EQUIPAMENTOS
                 // =========================
 
-                Rectangle sombraArmario = new Rectangle(1444, 194, 75, 35);
+                Rectangle sombraArmario = new Rectangle(1644, 194, 75, 35);
                 sombraArmario.setFill(Color.rgb(30, 30, 30, 0.20));
 
-                Rectangle armario = new Rectangle(1440, 190, 75, 35);
+                Rectangle armario = new Rectangle(1640, 190, 75, 35);
                 armario.setFill(Color.rgb(125, 140, 150));
                 armario.setStroke(Color.rgb(55, 65, 75));
                 armario.setStrokeWidth(2);
 
-                Rectangle porta1 = new Rectangle(1445, 194, 31, 27);
-                Rectangle porta2 = new Rectangle(1479, 194, 31, 27);
+                Rectangle porta1 = new Rectangle(1645, 194, 31, 27);
+                Rectangle porta2 = new Rectangle(1679, 194, 31, 27);
 
                 porta1.setFill(Color.rgb(150, 160, 165));
                 porta2.setFill(Color.rgb(150, 160, 165));
@@ -1350,8 +1353,8 @@ private void criarCelas() {
                 porta1.setStroke(Color.rgb(75, 85, 90));
                 porta2.setStroke(Color.rgb(75, 85, 90));
 
-                Rectangle puxador1 = new Rectangle(1470, 204, 3, 7);
-                Rectangle puxador2 = new Rectangle(1481, 204, 3, 7);
+                Rectangle puxador1 = new Rectangle(1670, 204, 3, 7);
+                Rectangle puxador2 = new Rectangle(1681, 204, 3, 7);
 
                 puxador1.setFill(Color.rgb(55, 60, 65));
                 puxador2.setFill(Color.rgb(55, 60, 65));
@@ -1549,5 +1552,99 @@ private void criarCelas() {
                 );
         }
 
+
+
+        private void adicionarObjeto(double x, double y, double largura, double altura,
+                                     Color preenchimento, Color contorno) {
+                Rectangle objeto = new Rectangle(x, y, largura, altura);
+                objeto.setFill(preenchimento);
+                objeto.setStroke(contorno);
+                objeto.setStrokeWidth(2);
+                objeto.setArcWidth(5);
+                objeto.setArcHeight(5);
+                mapa.getChildren().add(objeto);
+        }
+
+        private void criarMobiliaAmbientes() {
+                // ACADEMIA: equipamentos e pesos
+                adicionarObjeto(945, 430, 55, 90, Color.rgb(75, 85, 90), Color.rgb(35, 40, 45));
+                adicionarObjeto(952, 438, 41, 12, Color.rgb(150, 155, 155), Color.rgb(55, 60, 65));
+                adicionarObjeto(952, 500, 41, 12, Color.rgb(150, 155, 155), Color.rgb(55, 60, 65));
+                adicionarObjeto(1030, 430, 55, 90, Color.rgb(100, 105, 105), Color.rgb(40, 45, 45));
+                adicionarObjeto(1038, 445, 39, 8, Color.rgb(55, 60, 65), Color.rgb(25, 30, 35));
+                adicionarObjeto(1038, 495, 39, 8, Color.rgb(55, 60, 65), Color.rgb(25, 30, 35));
+                adicionarObjeto(980, 545, 90, 18, Color.rgb(125, 90, 60), Color.rgb(65, 45, 30));
+
+                // PÁTIO: bancos, canteiros e quadra demarcada
+                adicionarObjeto(1210, 430, 145, 12, Color.rgb(130, 90, 55), Color.rgb(70, 50, 35));
+                adicionarObjeto(1218, 442, 12, 24, Color.rgb(80, 60, 45), Color.rgb(55, 40, 30));
+                adicionarObjeto(1335, 442, 12, 24, Color.rgb(80, 60, 45), Color.rgb(55, 40, 30));
+                adicionarObjeto(1660, 430, 145, 12, Color.rgb(130, 90, 55), Color.rgb(70, 50, 35));
+                adicionarObjeto(1668, 442, 12, 24, Color.rgb(80, 60, 45), Color.rgb(55, 40, 30));
+                adicionarObjeto(1785, 442, 12, 24, Color.rgb(80, 60, 45), Color.rgb(55, 40, 30));
+                adicionarObjeto(1390, 450, 260, 115, Color.rgb(115, 160, 100), Color.rgb(75, 115, 65));
+                adicionarObjeto(1400, 460, 240, 95, Color.rgb(130, 175, 110), Color.rgb(90, 130, 75));
+                adicionarObjeto(1515, 480, 10, 55, Color.rgb(235, 235, 220), Color.rgb(235, 235, 220));
+                adicionarObjeto(1485, 505, 70, 5, Color.rgb(235, 235, 220), Color.rgb(235, 235, 220));
+
+                // REFEITÓRIO: mesas e bancos
+                adicionarObjeto(75, 825, 115, 55, Color.rgb(145, 100, 65), Color.rgb(75, 50, 35));
+                adicionarObjeto(215, 825, 115, 55, Color.rgb(145, 100, 65), Color.rgb(75, 50, 35));
+                adicionarObjeto(75, 915, 115, 55, Color.rgb(145, 100, 65), Color.rgb(75, 50, 35));
+                adicionarObjeto(215, 915, 115, 55, Color.rgb(145, 100, 65), Color.rgb(75, 50, 35));
+                adicionarObjeto(85, 810, 95, 8, Color.rgb(185, 145, 100), Color.rgb(100, 70, 45));
+                adicionarObjeto(225, 810, 95, 8, Color.rgb(185, 145, 100), Color.rgb(100, 70, 45));
+
+                // COZINHA: bancada, fogões e pia
+                adicionarObjeto(65, 1060, 125, 35, Color.rgb(115, 120, 115), Color.rgb(55, 60, 55));
+                adicionarObjeto(210, 1060, 125, 35, Color.rgb(115, 120, 115), Color.rgb(55, 60, 55));
+                adicionarObjeto(75, 1068, 35, 18, Color.rgb(55, 60, 60), Color.rgb(30, 35, 35));
+                adicionarObjeto(125, 1068, 35, 18, Color.rgb(55, 60, 60), Color.rgb(30, 35, 35));
+                adicionarObjeto(235, 1068, 80, 18, Color.rgb(190, 200, 195), Color.rgb(90, 100, 95));
+
+                // OFICINA: bancadas e armários de ferramentas
+                adicionarObjeto(475, 815, 255, 38, Color.rgb(135, 90, 55), Color.rgb(70, 45, 30));
+                adicionarObjeto(490, 875, 90, 65, Color.rgb(100, 110, 115), Color.rgb(45, 55, 60));
+                adicionarObjeto(600, 875, 90, 65, Color.rgb(100, 110, 115), Color.rgb(45, 55, 60));
+                adicionarObjeto(500, 822, 18, 18, Color.rgb(190, 175, 135), Color.rgb(90, 80, 55));
+                adicionarObjeto(535, 822, 18, 18, Color.rgb(190, 175, 135), Color.rgb(90, 80, 55));
+                adicionarObjeto(570, 822, 18, 18, Color.rgb(190, 175, 135), Color.rgb(90, 80, 55));
+
+                // LAVANDERIA: máquinas e tanque
+                adicionarObjeto(835, 815, 75, 90, Color.rgb(190, 200, 200), Color.rgb(85, 100, 105));
+                adicionarObjeto(845, 830, 55, 55, Color.rgb(105, 135, 145), Color.rgb(55, 70, 75));
+                adicionarObjeto(930, 815, 75, 90, Color.rgb(190, 200, 200), Color.rgb(85, 100, 105));
+                adicionarObjeto(940, 830, 55, 55, Color.rgb(105, 135, 145), Color.rgb(55, 70, 75));
+                adicionarObjeto(1025, 815, 60, 35, Color.rgb(155, 165, 160), Color.rgb(75, 85, 80));
+
+                // DEPÓSITO: prateleiras e caixas
+                adicionarObjeto(1170, 805, 350, 18, Color.rgb(115, 85, 60), Color.rgb(65, 45, 30));
+                adicionarObjeto(1170, 885, 350, 18, Color.rgb(115, 85, 60), Color.rgb(65, 45, 30));
+                adicionarObjeto(1190, 835, 55, 42, Color.rgb(175, 135, 85), Color.rgb(95, 65, 40));
+                adicionarObjeto(1260, 835, 55, 42, Color.rgb(175, 135, 85), Color.rgb(95, 65, 40));
+                adicionarObjeto(1340, 835, 55, 42, Color.rgb(175, 135, 85), Color.rgb(95, 65, 40));
+                adicionarObjeto(1420, 835, 75, 42, Color.rgb(175, 135, 85), Color.rgb(95, 65, 40));
+                adicionarObjeto(1200, 915, 65, 55, Color.rgb(155, 120, 80), Color.rgb(85, 60, 40));
+                adicionarObjeto(1300, 915, 65, 55, Color.rgb(155, 120, 80), Color.rgb(85, 60, 40));
+
+                // VISITAS: mesas e cadeiras
+                adicionarObjeto(1640, 825, 95, 35, Color.rgb(145, 105, 75), Color.rgb(75, 50, 35));
+                adicionarObjeto(1760, 825, 95, 35, Color.rgb(145, 105, 75), Color.rgb(75, 50, 35));
+                adicionarObjeto(1650, 885, 75, 25, Color.rgb(75, 95, 110), Color.rgb(35, 50, 65));
+                adicionarObjeto(1770, 885, 75, 25, Color.rgb(75, 95, 110), Color.rgb(35, 50, 65));
+                adicionarObjeto(1645, 940, 210, 12, Color.rgb(130, 90, 55), Color.rgb(70, 50, 35));
+
+                // PORTARIA: balcão e controle de acesso
+                adicionarObjeto(1180, 1070, 330, 28, Color.rgb(115, 85, 65), Color.rgb(65, 45, 35));
+                adicionarObjeto(1200, 1080, 55, 32, Color.rgb(45, 55, 60), Color.rgb(20, 30, 35));
+                adicionarObjeto(1280, 1080, 55, 32, Color.rgb(45, 55, 60), Color.rgb(20, 30, 35));
+                adicionarObjeto(1390, 1055, 100, 55, Color.rgb(145, 155, 155), Color.rgb(70, 80, 80));
+
+                // ADMINISTRAÇÃO: mesa, armário e computador
+                adicionarObjeto(1640, 1070, 220, 42, Color.rgb(135, 95, 65), Color.rgb(70, 45, 30));
+                adicionarObjeto(1660, 1038, 42, 28, Color.rgb(40, 45, 50), Color.rgb(20, 25, 30));
+                adicionarObjeto(1665, 1043, 32, 18, Color.rgb(80, 145, 155), Color.rgb(45, 75, 80));
+                adicionarObjeto(1780, 1045, 75, 75, Color.rgb(150, 160, 160), Color.rgb(75, 85, 85));
+        }
 
 }
