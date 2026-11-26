@@ -15,26 +15,24 @@ import javafx.scene.shape.Polygon;
 
 public class GerenciadorNPCs {
 
-    // NPCs
+    // arraylist de npcs (guardas)
     private final List<Entity> npcs = new ArrayList<>();
 
-    // Dependências
     private final MapaPrisao mapa;
     private final SistemaRotina sistemaRotina;
     private final Entity jogadorEntidade;
 
-    // Temporizador
+    // controla o tempo
     private AnimationTimer temporizadorNPC;
 
+    // mostrar cone de visão do guarda
     private final List<Polygon> conesVisao = new ArrayList<>();
     private final Runnable acaoCaptura;
 
     private boolean ativo = true;
 
 
-    // =====================================================
-    // CONSTRUTOR
-    // =====================================================
+    // construtor dos npcs
 
     public GerenciadorNPCs(MapaPrisao mapa, SistemaRotina sistemaRotina, Entity jogadorEntidade, Runnable acaoCaptura) {
 
@@ -45,9 +43,7 @@ public class GerenciadorNPCs {
     }
 
 
-    // =====================================================
-    // CRIAÇÃO DOS NPCs
-    // =====================================================
+    // cria os npcs
 
     public void criarNPCs() {
 
@@ -103,18 +99,14 @@ public class GerenciadorNPCs {
     }
 
 
-    // =====================================================
-    // ACESSO AOS NPCs
-    // =====================================================
+    // acessa os npcs
 
     public List<Entity> getNPCs() {
         return Collections.unmodifiableList(npcs);
     }
 
 
-    // =====================================================
-    // COLISÕES
-    // =====================================================
+    // evita atravessar paredes
 
     private boolean colideComParede(double x, double y, double tamanho) {
 
@@ -135,9 +127,7 @@ public class GerenciadorNPCs {
     }
 
 
-    // =====================================================
-    // MOVIMENTAÇÃO
-    // =====================================================
+    // movimentacao
 
     public void movimentarNPCs() {
 
@@ -523,7 +513,18 @@ public class GerenciadorNPCs {
     }
 
     public void setAtivo(boolean ativo) {
+
         this.ativo = ativo;
+
+        if (temporizadorNPC == null) {
+            return;
+        }
+
+        if (ativo) {
+            temporizadorNPC.start();
+        } else {
+            temporizadorNPC.stop();
+        }
     }
 
 }

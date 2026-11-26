@@ -11,13 +11,10 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
-import java.util.List;
 
 public class Main extends GameApplication {
 
-    // =====================================================
-    // ATRIBUTOS E CONFIGURAÇÕES
-    // =====================================================
+    // atributos
 
     // Objetos principais
     private MapaPrisao mapa;
@@ -43,9 +40,7 @@ public class Main extends GameApplication {
     private boolean jogoConcluido = false;
 
 
-    // =====================================================
-    // INICIALIZAÇÃO DO JOGO
-    // =====================================================
+    // incializa o jogo
 
     @Override
     protected void initSettings(GameSettings settings) {
@@ -128,9 +123,7 @@ public class Main extends GameApplication {
     }
 
 
-    // =====================================================
-    // JOGADOR E MOVIMENTAÇÃO
-    // =====================================================
+    // cria player e movimentacao
 
     private void criarJogador() {
 
@@ -163,9 +156,7 @@ public class Main extends GameApplication {
     }
 
 
-    // =====================================================
-    // MAPA E COLISÕES
-    // =====================================================
+    // mapa e colisoes
 
     private boolean colideComParede(double x, double y) {
         return colideComParede(x, y, TAMANHO_JOGADOR);
@@ -264,6 +255,7 @@ public class Main extends GameApplication {
             FXGL.getGameScene().removeUINode(botao);
 
             jogadorCapturado = false;
+            gerenciadorNPCs.setAtivo(true);
         });
 
         FXGL.getGameScene().addUINode(fundo);
@@ -277,9 +269,7 @@ public class Main extends GameApplication {
     }
 
 
-    // =====================================================
-    // MISSÕES E ROTINA DO JOGO
-    // =====================================================
+    // missoes e rotina do jogo
 
     private boolean estaNoLocal(String local) {
 

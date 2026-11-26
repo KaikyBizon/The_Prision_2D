@@ -18,6 +18,10 @@ public class MapaPrisao {
 
     private final List<Rectangle> paredes = new ArrayList<>();
 
+    public List<Rectangle> getParedes() {
+        return paredes;
+    }
+
     public boolean colideComParede(double x, double y, double tamanho) {
 
         for (Rectangle parede : paredes) {
@@ -1528,9 +1532,7 @@ private void criarCelas() {
                 tampaLixeira.setStroke(Color.rgb(45, 55, 50));
 
 
-                // =========================
-                // DETALHES DO PISO
-                // =========================
+                // detalhes piso
 
                 Rectangle linhaPiso1 = new Rectangle(
                         220, 325, 100, 2
