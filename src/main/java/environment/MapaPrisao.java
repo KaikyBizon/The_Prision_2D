@@ -18,9 +18,23 @@ public class MapaPrisao {
 
     private final List<Rectangle> paredes = new ArrayList<>();
 
-    public List<Rectangle> getParedes() {
-        return paredes;
-    }
+    public boolean colideComParede(double x, double y, double tamanho) {
+
+        for (Rectangle parede : paredes) {
+
+                boolean colisao =
+                        x < parede.getX() + parede.getWidth() &&
+                        x + tamanho > parede.getX() &&
+                        y < parede.getY() + parede.getHeight() &&
+                        y + tamanho > parede.getY();
+
+                if (colisao) {
+                return true;
+                }
+        }
+
+        return false;
+     }
 
     public void criar() {
 
