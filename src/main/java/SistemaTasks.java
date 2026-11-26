@@ -12,60 +12,60 @@ public class SistemaTasks {
 
     private void cadastrarTarefas() {
 
-        // MISSÕES PRINCIPAIS
-
         tarefas.add(new Task(
                 "conhecer_oficina",
-                "Conhecer a oficina",
-                "Explore a oficina da prisão.",
-                Task.Categoria.PRINCIPAL
+                "Uma oportunidade",
+                "Investigue a oficina.",
+                Task.Categoria.PRINCIPAL,
+                "oficina",
+                10
         ));
 
         tarefas.add(new Task(
-                "investigar_prisao",
-                "Investigar a prisão",
-                "Explore os ambientes e descubra informações importantes.",
-                Task.Categoria.PRINCIPAL
+                "investigar_seguranca",
+                "Investigar segurança",
+                "Investigue esse ambiente.",
+                Task.Categoria.PRINCIPAL,
+                "seguranca",
+                5
+        ));
+
+        tarefas.add(new Task(
+                "investigar_deposito",
+                "Investigar depósito",
+                "Procure informações nesse ambiente.",
+                Task.Categoria.PRINCIPAL,
+                "deposito",
+                5
+        ));
+
+        tarefas.add(new Task(
+                "investigar_administracao",
+                "Investigar administração",
+                "Procure informações nesse ambiente.",
+                Task.Categoria.PRINCIPAL,
+                "administracao",
+                5
         ));
 
         tarefas.add(new Task(
                 "preparar_fuga",
-                "Preparar a fuga",
-                "Complete os requisitos necessários para avançar.",
-                Task.Categoria.PRINCIPAL
+                "Preparação",
+                "Reúna os fragmentos e conclua a atividade.",
+                Task.Categoria.PRINCIPAL,
+                "oficina",
+                20
         ));
 
         tarefas.add(new Task(
                 "escapar",
-                "Escapar da prisão",
-                "Alcance a saída e conclua sua fuga.",
-                Task.Categoria.PRINCIPAL
+                "O momento decisivo",
+                "Chegue ao objetivo final.",
+                Task.Categoria.PRINCIPAL,
+                "portaria",
+                0
         ));
 
-        // MISSÕES OPCIONAIS
-
-        tarefas.add(new Task(
-                "visitar_refeitorio",
-                "Visitar o refeitório",
-                "Explore o refeitório da prisão.",
-                Task.Categoria.OPCIONAL
-        ));
-
-        tarefas.add(new Task(
-                "visitar_academia",
-                "Visitar a academia",
-                "Conheça a academia e suas instalações.",
-                Task.Categoria.OPCIONAL
-        ));
-
-        tarefas.add(new Task(
-                "visitar_enfermaria",
-                "Visitar a enfermaria",
-                "Explore a enfermaria da prisão.",
-                Task.Categoria.OPCIONAL
-        ));
-
-        // Primeira missão disponível
         buscarTarefa("conhecer_oficina").desbloquear();
     }
 
@@ -74,6 +74,20 @@ public class SistemaTasks {
         for (Task tarefa : tarefas) {
 
             if (tarefa.getId().equals(id)) {
+                return tarefa;
+            }
+        }
+
+        return null;
+    }
+
+    public Task getProximaTarefa() {
+
+        for (Task tarefa : tarefas) {
+
+            if (tarefa.getEstado() == Task.Estado.DISPONIVEL ||
+                tarefa.getEstado() == Task.Estado.EM_ANDAMENTO) {
+
                 return tarefa;
             }
         }
@@ -90,6 +104,30 @@ public class SistemaTasks {
         }
     }
 
+    public void pausarTarefa(String id) {
+
+        Task tarefa = buscarTarefa(id);
+
+        if (tarefa != null) {
+            tarefa.pausar();
+        }
+    }
+
+    public void atualizarProgresso(String id, double minutos) {
+
+        Task tarefa = buscarTarefa(id);
+
+        if (tarefa == null) {
+            return;
+        }
+
+        tarefa.adicionarTempo(minutos);
+
+        if (tarefa.getEstado() == Task.Estado.CONCLUIDA) {
+            desbloquearProxima(id);
+        }
+    }
+
     public void concluirTarefa(String id) {
 
         Task tarefa = buscarTarefa(id);
@@ -98,18 +136,32 @@ public class SistemaTasks {
 
             tarefa.concluir();
 
-            // Progressão das missões principais
-            if (id.equals("conhecer_oficina")) {
-                desbloquearTarefa("investigar_prisao");
+            if (tarefa.getEstado() == Task.Estado.CONCLUIDA) {
+                desbloquearProxima(id);
             }
+        }
+    }
 
-            if (id.equals("investigar_prisao")) {
-                desbloquearTarefa("preparar_fuga");
-            }
+    private void desbloquearProxima(String id) {
 
-            if (id.equals("preparar_fuga")) {
-                desbloquearTarefa("escapar");
-            }
+        if (id.equals("conhecer_oficina")) {
+            desbloquearTarefa("investigar_seguranca");
+        }
+
+        if (id.equals("investigar_seguranca")) {
+            desbloquearTarefa("investigar_deposito");
+        }
+
+        if (id.equals("investigar_deposito")) {
+            desbloquearTarefa("investigar_administracao");
+        }
+
+        if (id.equals("investigar_administracao")) {
+            desbloquearTarefa("preparar_fuga");
+        }
+
+        if (id.equals("preparar_fuga")) {
+            desbloquearTarefa("escapar");
         }
     }
 
@@ -124,5 +176,14 @@ public class SistemaTasks {
 
     public List<Task> getTarefas() {
         return tarefas;
+    }
+
+    public void reiniciar() {
+
+        for (Task tarefa : tarefas) {
+            tarefa.reiniciar();
+        }
+
+        buscarTarefa("conhecer_oficina").desbloquear();
     }
 }

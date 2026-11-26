@@ -80,8 +80,12 @@ public class MapaPrisao {
         criarSalaComPortaSuperior(810, 760, 300, 240, "LAVANDERIA",
                 Color.rgb(175, 195, 205), 80);
 
-        criarSalaComPortaSuperior(1600, 760, 300, 240, "VISITAS",
-                Color.rgb(205, 190, 175), 80);
+        criarSalaComDuasPortas(
+                1600, 760, 300, 240,
+                "VISITAS",
+                Color.rgb(205, 190, 175),
+                80, 80
+        );
 
         criarSalaComDuasPortas(
         1140, 760, 420, 240,

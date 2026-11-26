@@ -15,7 +15,11 @@ import java.util.Random;
 
 import java.util.List;
 import java.util.ArrayList;
+
+import javafx.scene.shape.Polygon;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.Group;
+import javafx.scene.shape.Circle;
 
 public class Main extends GameApplication {
 
@@ -28,6 +32,10 @@ public class Main extends GameApplication {
     private Entity itemTeste2;
     private Entity itemTeste3;
     private Text painelTarefas;
+    private SistemaRotina sistemaRotina;
+    private Text painelHorario;
+    private Rectangle fundoPainelTarefas;
+    private Rectangle fundoPainelHorario;
     private Text textoVitoria;
 
 
@@ -37,13 +45,13 @@ public class Main extends GameApplication {
     private static final double VELOCIDADE = 5;
     private static final double TAMANHO_JOGADOR = 30;
 
-    private boolean visitouSeguranca = false;
-    private boolean visitouDeposito = false;
-    private boolean visitouAdministracao = false;
+    private boolean jogadorAvistado = false;
+    private boolean jogadorCapturado = false;
     private boolean jogoConcluido = false;
 
-    private final Random random = new Random();
     private AnimationTimer temporizadorNPC;
+
+    private final List< javafx.scene.shape.Polygon > conesVisao = new ArrayList<>();
 
     @Override
     protected void initSettings(GameSettings settings) {
@@ -57,7 +65,11 @@ public class Main extends GameApplication {
 
         sistemaTasks = new SistemaTasks();
         inventario = new Inventario();
+        sistemaRotina = new SistemaRotina();
+
         criarPainelTarefas();
+        criarPainelHorario();
+        atualizarHorario();
 
         FXGL.getGameScene().setBackgroundColor(Color.BLACK);
 
@@ -122,7 +134,7 @@ public class Main extends GameApplication {
 
     private void mover(double dx, double dy) {
 
-        if (jogoConcluido) {
+        if (jogadorCapturado || jogoConcluido) {
             return;
         }
 
@@ -167,20 +179,35 @@ public class Main extends GameApplication {
 
     private void criarNPCs() {
 
-        // =========================
-        // GUARDAS
-        // =========================
+        // GUARDA 1 - PATRULHA SUPERIOR
+        adicionarNPC(NPC.Tipo.GUARDA, 850, 300);
 
-        adicionarNPC(NPC.Tipo.GUARDA, 1000, 300);
-        adicionarNPC(NPC.Tipo.GUARDA, 1500, 665);
+        NPC guarda1 = (NPC) npcs.get(0).getObject("npc");
 
-        // =========================
-        // PRISIONEIROS
-        // =========================
+        guarda1.setVelocidade(1.2);
 
-        adicionarNPC(NPC.Tipo.PRISIONEIRO, 1300, 450);
-        adicionarNPC(NPC.Tipo.PRISIONEIRO, 300, 900);
-        adicionarNPC(NPC.Tipo.PRISIONEIRO, 650, 350);
+        guarda1.setRota(new double[][] {
+            {850, 300},
+            {1100, 300},
+            {1400, 300},
+            {1750, 300}
+        });
+
+
+        // GUARDA 2 - PATRULHA INFERIOR
+        adicionarNPC(NPC.Tipo.GUARDA, 300, 665);
+
+        NPC guarda2 = (NPC) npcs.get(1).getObject("npc");
+
+        guarda2.setVelocidade(1.5);
+
+        guarda2.setRota(new double[][] {
+            {300, 665},
+            {700, 665},
+            {1100, 665},
+            {1500, 665},
+            {1800, 665}
+        });
     }
 
     private void adicionarNPC(NPC.Tipo tipo, double x, double y) {
@@ -195,6 +222,12 @@ public class Main extends GameApplication {
         entidade.setProperty("npc", npc);
 
         npcs.add(entidade);
+
+        Polygon cone = criarConeVisao();
+
+        conesVisao.add(cone);
+
+        FXGL.entityBuilder().view(cone).buildAndAttach();
     }
 
 
@@ -204,29 +237,14 @@ public class Main extends GameApplication {
         temporizadorNPC = new AnimationTimer() {
 
             private long ultimoMovimento = 0;
-            private long ultimaDirecao = 0;
 
             @Override
             public void handle(long agora) {
 
-                // Troca a direção a cada 2 segundos
-                if (agora - ultimaDirecao >= 2000000000L) {
-
-                    ultimaDirecao = agora;
-
-                    for (Entity entidade : npcs) {
-
-                        NPC npc = (NPC) entidade.getObject("npc");
-
-                        if (npc.getTipo() != NPC.Tipo.PRISIONEIRO) {
-                            continue;
-                        }
-
-                        escolherNovaDirecao(entidade, npc);
-                    }
+                if (jogadorCapturado || jogoConcluido) {
+                    return;
                 }
 
-                // Controla a velocidade do movimento
                 if (agora - ultimoMovimento < 16000000L) {
                     return;
                 }
@@ -237,253 +255,248 @@ public class Main extends GameApplication {
 
                     NPC npc = (NPC) entidade.getObject("npc");
 
-                    if (npc.getTipo() != NPC.Tipo.PRISIONEIRO) {
+                    if (npc.isPerseguindoJogador()) {
+                        perseguirJogador(entidade, npc);
                         continue;
                     }
 
-                    double novoX = entidade.getX() + npc.getDirecaoX() * npc.getVelocidade();
+                    double[][] rota = npc.getRota();
 
-                    double novoY = entidade.getY() + npc.getDirecaoY() * npc.getVelocidade();
+                    if (rota == null || rota.length == 0) {
+                        continue;
+                    }
 
-                    // Verifica colisão com as paredes
+                    // Pega o próximo ponto da rota
+                    int indice = npc.getPontoAtual();
+
+                    double destinoX = rota[indice][0];
+                    double destinoY = rota[indice][1];
+
+                    double dx = destinoX - entidade.getX();
+                    double dy = destinoY - entidade.getY();
+
+                    double distancia = Math.sqrt(dx * dx + dy * dy);
+
+                    // Chegou ao destino
+                    if (distancia < 5) {
+
+                        npc.avancarPonto();
+                        continue;
+                    }
+
+                    // Normaliza a direção
+                    double direcaoX = dx / distancia;
+                    double direcaoY = dy / distancia;
+
+                    npc.setDirecao(direcaoX, direcaoY);
+
+                    double novoX = entidade.getX()
+                            + direcaoX * npc.getVelocidade();
+
+                    double novoY = entidade.getY()
+                            + direcaoY * npc.getVelocidade();
+
                     if (!colideComParede(novoX, novoY, 30)) {
 
                         entidade.setPosition(novoX, novoY);
 
                     } else {
 
-                        // Se encontrar uma parede, muda a direção
-                        escolherNovaDirecao(entidade, npc);
+                        // Se houver colisão, avança para o próximo ponto
+                        npc.avancarPonto();
                     }
                 }
+                verificarVisaoGuardas();
+                atualizarConesVisao();
             }
         };
 
         temporizadorNPC.start();
     }
 
-    private void escolherNovaDirecao(Entity entidade, NPC npc) {
-
-        // Oito direções possíveis
-        double[][] direcoes = {
-                { 1, 0 },
-                { -1, 0 },
-                { 0, 1 },
-                { 0, -1 },
-                { 1, 1 },
-                { 1, -1 },
-                { -1, 1 },
-                { -1, -1 }
-        };
-
-        // Embaralha a ordem das direções
-        for (int i = direcoes.length - 1; i > 0; i--) {
-
-            int j = random.nextInt(i + 1);
-
-            double[] temp = direcoes[i];
-            direcoes[i] = direcoes[j];
-            direcoes[j] = temp;
-        }
-
-        // Procura uma direção sem colisão
-        for (double[] direcao : direcoes) {
-
-            double dx = direcao[0];
-            double dy = direcao[1];
-
-            double novoX = entidade.getX() + dx * npc.getVelocidade();
-            double novoY = entidade.getY() + dy * npc.getVelocidade();
-
-            if (!colideComParede(novoX, novoY, 30)) {
-
-                npc.setDirecao(dx, dy);
-                return;
-            }
-        }
-
-        // Se nenhuma direção estiver livre, permanece parado
-        npc.setDirecao(0, 0);
-    }
-
     private void criarPainelTarefas() {
+
+        fundoPainelTarefas = new Rectangle(350, 250);
+        fundoPainelTarefas.setFill(Color.rgb(15, 22, 32, 0.90));
+        fundoPainelTarefas.setStroke(Color.rgb(100, 120, 145, 0.8));
+        fundoPainelTarefas.setStrokeWidth(1.5);
 
         painelTarefas = new Text();
 
-        painelTarefas.setX(30);
-        painelTarefas.setY(65);
+        painelTarefas.setX(45);
+        painelTarefas.setY(85);
 
         painelTarefas.setFill(Color.WHITE);
 
         painelTarefas.setStyle(
-                "-fx-font-size: 14px;"
+            "-fx-font-size: 12px; " +
+            "-fx-font-family: 'Consolas';"
         );
 
-        FXGL.getGameScene().addUINode(painelTarefas);
+        FXGL.addUINode(fundoPainelTarefas, 25, 45);
+        FXGL.addUINode(painelTarefas);
 
         atualizarPainelTarefas();
     }
 
+
     private void atualizarPainelTarefas() {
 
-        StringBuilder texto = new StringBuilder();
-
-        texto.append("=== MISSÕES ===\n\n");
+        String texto = "=== MISSÕES ===\n\n";
 
         for (Task tarefa : sistemaTasks.getTarefas()) {
 
-            texto.append(tarefa.getTitulo());
-            texto.append(" - ");
-            texto.append(tarefa.getEstado());
-            texto.append("\n");
+            texto += tarefa.getTitulo();
+
+            texto += " - " + tarefa.getEstado();
+
+            if (tarefa.getTempoNecessario() > 0) {
+
+                texto += String.format(
+                        " (%.1f/%.0f min)",
+                        tarefa.getTempoAcumulado(),
+                        tarefa.getTempoNecessario()
+                );
+            }
+
+            texto += "\n\n";
         }
 
-        painelTarefas.setText(texto.toString());
+        texto += "FRAGMENTOS: "
+                + inventario.quantidadeItens()
+                + "/3";
+
+        painelTarefas.setText(texto);
     }
+
 
 
     private void verificarTarefas() {
 
-        double x = jogadorEntidade.getX();
-        double y = jogadorEntidade.getY();
+        verificarColeta(
+            itemTeste,
+            "fragmento_01",
+            "Peça metálica",
+            "Uma pequena peça metálica encontrada na oficina."
+        );
 
-        // =================================
-        // MISSÃO 1 - CONHECER A OFICINA
-        // =================================
+        verificarColeta(
+            itemTeste2,
+            "fragmento_02",
+            "Bilhete dobrado",
+            "Um bilhete encontrado entre as roupas da lavanderia."
+        );
 
-        boolean entrouNaOficina =
-                x + TAMANHO_JOGADOR > 440 &&
-                x < 780 &&
-                y + TAMANHO_JOGADOR > 760 &&
-                y < 1000;
-
-        Task oficina = sistemaTasks.buscarTarefa("conhecer_oficina");
-
-        if (entrouNaOficina &&
-                oficina.getEstado() == Task.Estado.DISPONIVEL) {
-
-            sistemaTasks.iniciarTarefa("conhecer_oficina");
-            sistemaTasks.concluirTarefa("conhecer_oficina");
-
-            atualizarPainelTarefas();
-
-            System.out.println("Missão concluída: Conhecer a oficina!");
-        }
-
-        // =================================
-        // MISSÃO 2 - INVESTIGAR A PRISÃO
-        // =================================
-
-        boolean entrouNaSeguranca =
-                x + TAMANHO_JOGADOR > 1410 &&
-                x < 1860 &&
-                y + TAMANHO_JOGADOR > 30 &&
-                y < 250;
-
-        boolean entrouNoDeposito =
-                x + TAMANHO_JOGADOR > 1140 &&
-                x < 1560 &&
-                y + TAMANHO_JOGADOR > 760 &&
-                y < 1000;
-
-        boolean entrouNaAdministracao =
-                x + TAMANHO_JOGADOR > 1600 &&
-                x < 1900 &&
-                y + TAMANHO_JOGADOR > 1030 &&
-                y < 1170;
-
-        if (entrouNaSeguranca && !visitouSeguranca) {
-            visitouSeguranca = true;
-            System.out.println("Ambiente descoberto: Segurança!");
-        }
-
-        if (entrouNoDeposito && !visitouDeposito) {
-            visitouDeposito = true;
-            System.out.println("Ambiente descoberto: Depósito!");
-        }
-
-        if (entrouNaAdministracao && !visitouAdministracao) {
-            visitouAdministracao = true;
-            System.out.println("Ambiente descoberto: Administração!");
-        }
-
-        Task investigacao = sistemaTasks.buscarTarefa("investigar_prisao");
-
-        if (investigacao.getEstado() == Task.Estado.DISPONIVEL &&
-                (visitouSeguranca || visitouDeposito || visitouAdministracao)) {
-
-            sistemaTasks.iniciarTarefa("investigar_prisao");
-        }
-
-        if (investigacao.getEstado() == Task.Estado.EM_ANDAMENTO &&
-                visitouSeguranca &&
-                visitouDeposito &&
-                visitouAdministracao) {
-
-            sistemaTasks.concluirTarefa("investigar_prisao");
-
-            atualizarPainelTarefas();
-
-            System.out.println("Missão concluída: Investigar a prisão!");
-        }
-
-        // Verifica se o jogador coletou o item
-        verificarColeta(itemTeste, "fragmento_01");
-        verificarColeta(itemTeste2, "fragmento_02");
-        verificarColeta(itemTeste3, "fragmento_03");
-
-        // Verifica se os três fragmentos foram encontrados
-        Task preparacao = sistemaTasks.buscarTarefa("preparar_fuga");
-
-        if (preparacao.getEstado() == Task.Estado.DISPONIVEL
-                && inventario.quantidadeItens() > 0) {
-
-            sistemaTasks.iniciarTarefa("preparar_fuga");
-        }
-
-        if (preparacao.getEstado() == Task.Estado.EM_ANDAMENTO
-                && inventario.quantidadeItens() >= 3) {
-
-            sistemaTasks.concluirTarefa("preparar_fuga");
-
-            atualizarPainelTarefas();
-
-            System.out.println("Missão concluída: Preparar a fuga!");
-        }
-
-        // Verifica se o jogador chegou à portaria
-        boolean chegouNaPortaria =
-                jogadorEntidade.getX() + TAMANHO_JOGADOR / 2 > 1270 &&
-                jogadorEntidade.getX() + TAMANHO_JOGADOR / 2 < 1430 &&
-                jogadorEntidade.getY() + TAMANHO_JOGADOR / 2 > 1070 &&
-                jogadorEntidade.getY() + TAMANHO_JOGADOR / 2 < 1130;
-
-        Task fuga = sistemaTasks.buscarTarefa("escapar");
-
-        if (chegouNaPortaria &&
-                fuga.getEstado() == Task.Estado.DISPONIVEL) {
-
-            sistemaTasks.iniciarTarefa("escapar");
-            sistemaTasks.concluirTarefa("escapar");
-
-            jogoConcluido = true;
-            criarTelaVitoria();
-            atualizarPainelTarefas();
-            System.out.println("PARABÉNS! VOCÊ CONCLUIU A FUGA!");
-        }
+        verificarColeta(
+            itemTeste3,
+            "fragmento_03",
+            "Componente eletrônico",
+            "Um componente encontrado no depósito."
+        );
     }
 
     private void criarItemTeste() {
 
-        itemTeste = criarItemVisual(500, 850);
-        itemTeste2 = criarItemVisual(950, 850);
-        itemTeste3 = criarItemVisual(1250, 450);
+        // Peça metálica na oficina
+        itemTeste = criarItemVisual(500, 850, "metal");
+
+        // Bilhete escondido na lavanderia
+        itemTeste2 = criarItemVisual(950, 850, "bilhete");
+
+        // Componente eletrônico no depósito
+        itemTeste3 = criarItemVisual(1250, 850, "eletronico");
     }
 
-    private Entity criarItemVisual(double x, double y) {
 
-        Rectangle visual = new Rectangle(20, 20);
-        visual.setFill(Color.GOLD);
+    private Entity criarItemVisual(double x, double y, String tipo) {
+
+        Group visual = new Group();
+
+        switch (tipo) {
+
+            case "metal":
+
+                // Peça metálica
+                Rectangle placa = new Rectangle(1, 4, 18, 12);
+                placa.setFill(Color.rgb(115, 125, 135));
+                placa.setStroke(Color.rgb(45, 50, 55));
+                placa.setStrokeWidth(1.5);
+
+                Circle furo1 = new Circle(4, 7, 1.5);
+                furo1.setFill(Color.BLACK);
+
+                Circle furo2 = new Circle(16, 13, 1.5);
+                furo2.setFill(Color.BLACK);
+
+                visual.getChildren().addAll(
+                    placa, furo1, furo2
+                );
+
+                break;
+
+            case "bilhete":
+
+                // Papel dobrado
+                Rectangle papel = new Rectangle(3, 1, 14, 18);
+                papel.setFill(Color.rgb(235, 225, 185));
+                papel.setStroke(Color.rgb(120, 105, 75));
+                papel.setStrokeWidth(1);
+
+                Rectangle linha1 = new Rectangle(6, 6, 8, 1);
+                linha1.setFill(Color.rgb(100, 90, 70));
+
+                Rectangle linha2 = new Rectangle(6, 10, 7, 1);
+                linha2.setFill(Color.rgb(100, 90, 70));
+
+                Rectangle linha3 = new Rectangle(6, 14, 5, 1);
+                linha3.setFill(Color.rgb(100, 90, 70));
+
+                visual.getChildren().addAll(
+                    papel, linha1, linha2, linha3
+                );
+
+                break;
+
+            case "eletronico":
+
+                // Pequena placa eletrônica
+                Rectangle placaEletronica =
+                    new Rectangle(1, 3, 18, 14);
+
+                placaEletronica.setFill(
+                    Color.rgb(45, 110, 75)
+                );
+
+                placaEletronica.setStroke(
+                    Color.rgb(20, 55, 40)
+                );
+
+                placaEletronica.setStrokeWidth(1.5);
+
+                Rectangle chip = new Rectangle(6, 6, 8, 7);
+                chip.setFill(Color.rgb(35, 40, 45));
+
+                Circle contato1 = new Circle(4, 6, 1);
+                Circle contato2 = new Circle(16, 6, 1);
+                Circle contato3 = new Circle(4, 14, 1);
+                Circle contato4 = new Circle(16, 14, 1);
+
+                contato1.setFill(Color.GOLD);
+                contato2.setFill(Color.GOLD);
+                contato3.setFill(Color.GOLD);
+                contato4.setFill(Color.GOLD);
+
+                visual.getChildren().addAll(
+                    placaEletronica,
+                    chip,
+                    contato1,
+                    contato2,
+                    contato3,
+                    contato4
+                );
+
+                break;
+        }
 
         return FXGL.entityBuilder()
                 .at(x, y)
@@ -491,8 +504,8 @@ public class Main extends GameApplication {
                 .buildAndAttach();
     }
 
-    private void verificarColeta(Entity item, String id) {
 
+    private void verificarColeta(Entity item, String id, String nome, String descricao) {
         if (item == null || !item.isActive()) {
             return;
         }
@@ -504,25 +517,26 @@ public class Main extends GameApplication {
         double yItem = item.getY();
 
         boolean encostouNoItem =
-                xJogador + TAMANHO_JOGADOR > xItem &&
-                xJogador < xItem + 20 &&
-                yJogador + TAMANHO_JOGADOR > yItem &&
-                yJogador < yItem + 20;
+            xJogador + TAMANHO_JOGADOR > xItem &&
+            xJogador < xItem + 20 &&
+            yJogador + TAMANHO_JOGADOR > yItem &&
+            yJogador < yItem + 20;
 
         if (encostouNoItem) {
 
             Item novoItem = new Item(
-                    id,
-                    "Fragmento de informação",
-                    "Um fragmento encontrado na prisão."
+                id,
+                nome,
+                descricao
             );
 
             inventario.adicionarItem(novoItem);
 
             item.removeFromWorld();
 
+            System.out.println("Item coletado: " + nome);
             System.out.println(
-                    "Total de itens: " + inventario.quantidadeItens()
+                "Total de itens: " + inventario.quantidadeItens()
             );
         }
     }
@@ -548,6 +562,599 @@ public class Main extends GameApplication {
         FXGL.addUINode(fundo, 0, 0);
         FXGL.addUINode(titulo, 390, 330);
         FXGL.addUINode(mensagem, 365, 400);
+    }
+
+    private void criarPainelHorario() {
+
+        fundoPainelHorario = new Rectangle(170, 65);
+
+        fundoPainelHorario.setFill(
+            Color.rgb(15, 22, 32, 0.90)
+        );
+
+        fundoPainelHorario.setStroke(
+            Color.rgb(100, 120, 145, 0.8)
+        );
+
+        fundoPainelHorario.setStrokeWidth(1.5);
+
+        painelHorario = new Text("HORÁRIO: 07:00");
+
+        painelHorario.setFill(Color.rgb(255, 220, 90));
+
+        painelHorario.setStyle(
+            "-fx-font-size: 18px; " +
+            "-fx-font-weight: bold; " +
+            "-fx-font-family: 'Consolas';"
+        );
+
+        FXGL.addUINode(fundoPainelHorario, 975, 25);
+        FXGL.addUINode(painelHorario, 985, 65);
+    }
+
+
+    private void atualizarHorario() {
+
+        AnimationTimer temporizadorHorario = new AnimationTimer() {
+
+            private long ultimoTempo = 0;
+
+            @Override
+            public void handle(long agora) {
+
+                if (ultimoTempo == 0) {
+                    ultimoTempo = agora;
+                    return;
+                }
+
+                double tempoReal =
+                        (agora - ultimoTempo) / 1_000_000_000.0;
+
+                ultimoTempo = agora;
+
+                if (!jogoConcluido) {
+
+                    double minutosJogo =
+                            sistemaRotina.atualizar(tempoReal);
+
+                    painelHorario.setText(
+                            "HORÁRIO: "
+                            + sistemaRotina.getHorarioFormatado()
+                    );
+
+                    atualizarProgressoMissoes(minutosJogo);
+                    atualizarRotinaGuardas();
+                }
+            }
+        };
+
+        temporizadorHorario.start();
+    }
+
+
+
+    private boolean estaNoLocal(String local) {
+
+        double centroX =
+                jogadorEntidade.getX() + TAMANHO_JOGADOR / 2;
+
+        double centroY =
+                jogadorEntidade.getY() + TAMANHO_JOGADOR / 2;
+
+        switch (local) {
+
+            case "oficina":
+                return centroX >= 440 && centroX <= 780
+                        && centroY >= 760 && centroY <= 1000;
+
+            case "seguranca":
+                return centroX >= 1410 && centroX <= 1860
+                        && centroY >= 30 && centroY <= 250;
+
+            case "deposito":
+                return centroX >= 1140 && centroX <= 1560
+                        && centroY >= 760 && centroY <= 1000;
+
+            case "administracao":
+                return centroX >= 1600 && centroX <= 1900
+                        && centroY >= 1030 && centroY <= 1170;
+
+            case "portaria":
+                return centroX >= 1140 && centroX <= 1560
+                        && centroY >= 1030 && centroY <= 1170;
+
+            default:
+                return false;
+        }
+    }
+
+
+    private void atualizarProgressoMissoes(double minutosJogo) {
+
+        if (jogoConcluido) {
+            return;
+        }
+
+        Task tarefa = sistemaTasks.getProximaTarefa();
+
+        if (tarefa == null) {
+            return;
+        }
+
+        // A preparação exige os três fragmentos
+        if (tarefa.getId().equals("preparar_fuga")
+                && inventario.quantidadeItens() < 3) {
+
+            if (tarefa.getEstado() == Task.Estado.EM_ANDAMENTO) {
+                tarefa.pausar();
+                atualizarPainelTarefas();
+            }
+
+            return;
+        }
+
+        // Verifica se o jogador está no ambiente da missão
+        boolean estaNoAmbiente = estaNoLocal(tarefa.getLocal());
+
+        if (!estaNoAmbiente) {
+
+            if (tarefa.getEstado() == Task.Estado.EM_ANDAMENTO) {
+
+                tarefa.pausar();
+
+                atualizarPainelTarefas();
+
+                System.out.println("Atividade pausada.");
+            }
+
+            return;
+        }
+
+        // Missão final
+        if (tarefa.getId().equals("escapar")) {
+
+            sistemaTasks.iniciarTarefa("escapar");
+            sistemaTasks.concluirTarefa("escapar");
+
+            jogoConcluido = true;
+
+            atualizarPainelTarefas();
+            criarTelaVitoria();
+
+            System.out.println("PARABÉNS! VOCÊ CONCLUIU A FUGA!");
+
+            return;
+        }
+
+        // Inicia a atividade
+        if (tarefa.getEstado() == Task.Estado.DISPONIVEL) {
+
+            sistemaTasks.iniciarTarefa(tarefa.getId());
+
+            System.out.println(
+                    "Atividade iniciada: " + tarefa.getTitulo()
+            );
+        }
+
+        // Atualiza o tempo de execução
+        if (tarefa.getEstado() == Task.Estado.EM_ANDAMENTO) {
+
+            sistemaTasks.atualizarProgresso(
+                    tarefa.getId(),
+                    minutosJogo
+            );
+
+            atualizarPainelTarefas();
+
+            if (tarefa.getEstado() == Task.Estado.CONCLUIDA) {
+
+                System.out.println(
+                        "Missão concluída: " + tarefa.getTitulo()
+                );
+            }
+        }
+    }
+
+    private void atualizarRotinaGuardas() {
+
+        for (int i = 0; i < npcs.size(); i++) {
+
+            Entity entidade = npcs.get(i);
+            NPC npc = (NPC) entidade.getObject("npc");
+
+            String novoPeriodo;
+
+            if (sistemaRotina.estaNoIntervalo(7, 0, 19, 0)) {
+
+                novoPeriodo = "DIA";
+
+            } else if (sistemaRotina.estaNoIntervalo(19, 0, 22, 0)) {
+
+                novoPeriodo = "ENTARDECER";
+
+            } else {
+
+                novoPeriodo = "NOITE";
+            }
+
+            // Só altera a rota quando o período mudar
+            if (novoPeriodo.equals(npc.getPeriodoAtual())) {
+                continue;
+            }
+
+            npc.setPeriodoAtual(novoPeriodo);
+
+            double xAtual = entidade.getX();
+            double yAtual = entidade.getY();
+
+            if (i == 0) {
+
+                // GUARDA 1 - REGIÃO SUPERIOR
+
+                if (novoPeriodo.equals("DIA")) {
+
+                    npc.setVelocidade(1.2);
+
+                    npc.setRota(new double[][] {
+                        {xAtual, yAtual},
+                        {850, 300},
+                        {1100, 300},
+                        {1400, 300},
+                        {1750, 300}
+                    });
+
+                } else if (novoPeriodo.equals("ENTARDECER")) {
+
+                    npc.setVelocidade(1.0);
+
+                    npc.setRota(new double[][] {
+                        {xAtual, yAtual},
+                        {1000, 300},
+                        {1400, 300},
+                        {1750, 300}
+                    });
+
+                } else {
+
+                    npc.setVelocidade(0.7);
+
+                    npc.setRota(new double[][] {
+                        {xAtual, yAtual},
+                        {1700, 300},
+                        {1750, 300}
+                    });
+                }
+
+            } else {
+
+                // GUARDA 2 - REGIÃO INFERIOR
+
+                if (novoPeriodo.equals("DIA")) {
+
+                    npc.setVelocidade(1.5);
+
+                    npc.setRota(new double[][] {
+                        {xAtual, yAtual},
+                        {300, 665},
+                        {700, 665},
+                        {1100, 665},
+                        {1500, 665},
+                        {1800, 665}
+                    });
+
+                } else if (novoPeriodo.equals("ENTARDECER")) {
+
+                    npc.setVelocidade(1.0);
+
+                    npc.setRota(new double[][] {
+                        {xAtual, yAtual},
+                        {700, 665},
+                        {1100, 665},
+                        {1500, 665}
+                    });
+
+                } else {
+
+                    npc.setVelocidade(0.7);
+
+                    npc.setRota(new double[][] {
+                        {xAtual, yAtual},
+                        {1450, 665},
+                        {1500, 665}
+                    });
+                }
+            }
+
+            System.out.println(
+                "Guarda " + (i + 1) + " mudou para: " + novoPeriodo
+            );
+        }
+    }
+
+    private boolean guardaVeJogador(Entity guardaEntidade, NPC guarda) {
+
+        double centroGuardaX = guardaEntidade.getX() + 15;
+        double centroGuardaY = guardaEntidade.getY() + 15;
+
+        double centroJogadorX = jogadorEntidade.getX() + TAMANHO_JOGADOR / 2;
+        double centroJogadorY = jogadorEntidade.getY() + TAMANHO_JOGADOR / 2;
+
+        double dx = centroJogadorX - centroGuardaX;
+        double dy = centroJogadorY - centroGuardaY;
+
+        double distancia = Math.sqrt(dx * dx + dy * dy);
+
+        // Verifica o alcance da visão
+        if (distancia > 150) {
+            return false;
+        }
+
+        // Verifica se o jogador está à frente do guarda
+        double produtoEscalar =
+                guarda.getDirecaoX() * dx +
+                guarda.getDirecaoY() * dy;
+
+        double cosAngulo = produtoEscalar / distancia;
+
+        if (cosAngulo < Math.cos(Math.PI / 8)) {
+            return false;
+        }
+
+        if (existeParedeEntre(
+                centroGuardaX, centroGuardaY,
+                centroJogadorX, centroJogadorY)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private void verificarVisaoGuardas() {
+
+        boolean avistadoAgora = false;
+
+        for (Entity entidade : npcs) {
+
+            NPC guarda = (NPC) entidade.getObject("npc");
+
+            boolean viuJogador = guardaVeJogador(entidade, guarda);
+
+            guarda.setPerseguindoJogador(viuJogador);
+
+            if (viuJogador) {
+                avistadoAgora = true;
+            }
+        }
+
+        if (avistadoAgora && !jogadorAvistado) {
+            System.out.println("ALERTA: UM GUARDA AVISTOU O JOGADOR!");
+        }
+
+        if (!avistadoAgora && jogadorAvistado) {
+            System.out.println("O jogador saiu do campo de visão dos guardas.");
+        }
+
+        jogadorAvistado = avistadoAgora;
+    }
+
+    private boolean existeParedeEntre(
+        double x1, double y1,
+        double x2, double y2) {
+
+        int passos = 20;
+
+        for (int i = 1; i < passos; i++) {
+
+            double proporcao = (double) i / passos;
+
+            double x = x1 + (x2 - x1) * proporcao;
+            double y = y1 + (y2 - y1) * proporcao;
+
+            for (Rectangle parede : mapa.getParedes()) {
+
+                if (parede.getBoundsInParent().contains(x, y)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private void perseguirJogador(Entity entidade, NPC guarda) {
+
+        double dx = jogadorEntidade.getX() - entidade.getX();
+        double dy = jogadorEntidade.getY() - entidade.getY();
+
+        double distancia = Math.sqrt(dx * dx + dy * dy);
+
+        if (guardaAlcancouJogador(entidade)) {
+            capturarJogador();
+            return;
+        }
+
+        if (distancia < 1) {
+            return;
+        }
+
+        double direcaoX = dx / distancia;
+        double direcaoY = dy / distancia;
+
+        guarda.setDirecao(direcaoX, direcaoY);
+
+        double velocidade = 2.0;
+
+        double novoX = entidade.getX() + direcaoX * velocidade;
+        double novoY = entidade.getY() + direcaoY * velocidade;
+
+        if (!colideComParede(novoX, novoY, 30)) {
+            entidade.setPosition(novoX, novoY);
+        }
+    }
+
+    private boolean guardaAlcancouJogador(Entity guarda) {
+
+        double dx = guarda.getX() - jogadorEntidade.getX();
+        double dy = guarda.getY() - jogadorEntidade.getY();
+
+        double distancia = Math.sqrt(dx * dx + dy * dy);
+
+        return distancia < 30;
+    }
+
+    private void capturarJogador() {
+
+        System.out.println("JOGADOR CAPTURADO!");
+
+        // Retorna o jogador para a cela
+        jogadorEntidade.setPosition(400, 340);
+
+        // Reinicia as missões
+        sistemaTasks.reiniciar();
+
+        // Limpa o inventário
+        inventario.limpar();
+
+        // Recoloca os três itens no mapa
+        reiniciarItensColetaveis();
+
+        // Atualiza o painel de missões
+        atualizarPainelTarefas();
+
+        // Reseta o estado de perseguição dos guardas
+        for (Entity entidade : npcs) {
+
+            NPC guarda = (NPC) entidade.getObject("npc");
+
+            guarda.setPerseguindoJogador(false);
+        }
+
+        jogadorAvistado = false;
+
+        jogadorCapturado = true;
+        criarTelaCaptura();
+    }
+
+    private void criarTelaCaptura() {
+
+        Rectangle fundo = new Rectangle(1200, 800);
+        fundo.setFill(Color.rgb(0, 0, 0, 0.80));
+
+        Text titulo = new Text("VOCÊ FOI CAPTURADO!");
+        titulo.setFill(Color.WHITE);
+        titulo.setStyle("-fx-font-size: 38px; -fx-font-weight: bold;");
+        titulo.setX(350);
+        titulo.setY(300);
+
+        Text mensagem = new Text(
+                "Você foi levado de volta à sua cela e perdeu seu progresso."
+        );
+        mensagem.setFill(Color.WHITE);
+        mensagem.setStyle("-fx-font-size: 18px;");
+        mensagem.setX(250);
+        mensagem.setY(360);
+
+        javafx.scene.control.Button botao =
+                new javafx.scene.control.Button("CONTINUAR");
+
+        botao.setLayoutX(520);
+        botao.setLayoutY(420);
+        botao.setPrefWidth(160);
+        botao.setPrefHeight(45);
+
+        botao.setOnAction(event -> {
+
+            FXGL.getGameScene().removeUINode(fundo);
+            FXGL.getGameScene().removeUINode(titulo);
+            FXGL.getGameScene().removeUINode(mensagem);
+            FXGL.getGameScene().removeUINode(botao);
+
+            jogadorCapturado = false;
+        });
+
+        FXGL.getGameScene().addUINode(fundo);
+        FXGL.getGameScene().addUINode(titulo);
+        FXGL.getGameScene().addUINode(mensagem);
+        FXGL.getGameScene().addUINode(botao);
+    }
+
+    private Polygon criarConeVisao() {
+
+        Polygon cone = new Polygon();
+
+        cone.setFill(Color.rgb(255, 220, 50, 0.20));
+        cone.setStroke(Color.rgb(255, 220, 50, 0.35));
+        cone.setStrokeWidth(1);
+
+        cone.setMouseTransparent(true);
+
+        return cone;
+    }
+
+    private void atualizarConesVisao() {
+
+        for (int i = 0; i < npcs.size(); i++) {
+
+            Entity entidade = npcs.get(i);
+            NPC guarda = (NPC) entidade.getObject("npc");
+
+            Polygon cone = conesVisao.get(i);
+
+            double centroX = entidade.getX() + 15;
+            double centroY = entidade.getY() + 15;
+
+            double direcaoX = guarda.getDirecaoX();
+            double direcaoY = guarda.getDirecaoY();
+
+            // Mantém uma direção padrão caso o guarda esteja parado
+            if (direcaoX == 0 && direcaoY == 0) {
+                direcaoX = 1;
+            }
+
+            double angulo = Math.atan2(direcaoY, direcaoX);
+
+            double alcance = 180;
+            int segmentos = 30;
+
+            List<Double> pontos = new ArrayList<>();
+
+            // Centro do cone
+            pontos.add(centroX);
+            pontos.add(centroY);
+
+            // Desenha a abertura de 180 graus
+            for (int j = 0; j <= segmentos; j++) {
+
+                double anguloAtual = angulo - Math.PI / 8 + (Math.PI / 4) * j / segmentos;
+
+                double x = centroX + Math.cos(anguloAtual) * alcance;
+                double y = centroY + Math.sin(anguloAtual) * alcance;
+
+                pontos.add(x);
+                pontos.add(y);
+            }
+
+            cone.getPoints().setAll(pontos);
+        }
+    }
+
+    private void reiniciarItensColetaveis() {
+
+        // Remove os itens antigos que ainda estiverem no mapa
+        if (itemTeste != null && itemTeste.isActive()) {
+            itemTeste.removeFromWorld();
+        }
+
+        if (itemTeste2 != null && itemTeste2.isActive()) {
+            itemTeste2.removeFromWorld();
+        }
+
+        if (itemTeste3 != null && itemTeste3.isActive()) {
+            itemTeste3.removeFromWorld();
+        }
+
+        // Cria novamente os três itens
+        criarItemTeste();
     }
 
 }

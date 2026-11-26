@@ -42,4 +42,8 @@ public class Inventario {
     public int quantidadeItens() {
         return itens.size();
     }
+
+    public void limpar() {
+        itens.clear();
+    }
 }
